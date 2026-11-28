@@ -1,13 +1,23 @@
 {
-  "versionDisponible": "4.2.51",
+  "versionDisponible": "4.2.52",
   "urlPlayStore": "https://play.google.com/store/apps/details?id=bitacora.v2",
   "mostrarActualizacion": true,
   "cambios": {
     "es-AR": [
       {
-        "apartado": "Búsqueda de artículos",
+        "apartado": "Ubicaciones",
         "novedades": [
-          "Ahora podés seleccionar artículos desde las sugerencias del buscador en el celular, incluso con el teclado abierto."
+          "Buscá una ubicación para ver sus artículos y el stock disponible en el Excel.",
+          "Si no hay resultados, consultá las sugerencias de otros pisos y enviá los artículos encontrados a Stock o Etiquetas.",
+          "Ahora podés distinguir la ubicación vigente de la ubicación original del Excel."
+        ]
+      },
+      {
+        "apartado": "Escaneo y mejoras",
+        "novedades": [
+          "Escaneá varios artículos seguidos en Ubicaciones y Listados, y revisá la lista antes de agregarlos.",
+          "Podés consultar y registrar artículos que todavía no figuran en la base de datos.",
+          "La información del Excel se adapta mejor a pantallas pequeñas y los tutoriales están actualizados."
         ]
       }
     ]

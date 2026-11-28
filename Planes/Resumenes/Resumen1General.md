@@ -461,3 +461,10 @@ src/
 
 - El buscador compartido conserva la selección de sugerencias en Android cuando el teclado está abierto y libera el foco tras elegir el artículo.
 - Release vigente actualizada: 4.2.51.
+
+### Actualización de release 4.2.52
+
+- Consulta permite buscar artículos por ubicación, sugerir pisos y enviar resultados a Stock o Etiquetas.
+- Se conserva la ubicación vigente y se muestra la ubicación original del Excel.
+- Ubicaciones y Listados permiten escanear varios artículos y revisar la lista antes de agregarlos.
+- Release vigente actualizada: 4.2.52.
