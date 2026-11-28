@@ -23,34 +23,42 @@
     <!-- Información del archivo cargado -->
     <div class="info-archivo-cargado" v-if="estadoCarga === 'cargado' && informacionArchivo">
       <div class="tarjeta-archivo">
-        <div class="icono-archivo">
-          <IconFileSpreadsheet :size="24" />
+        <div class="encabezado-archivo">
+          <div class="icono-archivo">
+            <IconFileSpreadsheet :size="24" />
+          </div>
+          <div class="acciones-archivo">
+            <button
+              type="button"
+              class="boton-cambiar-archivo"
+              @click="abrirSelectorArchivo"
+              title="Cambiar archivo"
+              aria-label="Cambiar archivo"
+            >
+              <IconRefresh :size="16" />
+            </button>
+            <button
+              type="button"
+              class="boton-limpiar-archivo"
+              @click="limpiarBaseDatos"
+              title="Limpiar base de datos"
+              aria-label="Limpiar base de datos"
+            >
+              <IconTrash :size="16" />
+            </button>
+          </div>
         </div>
         <div class="detalles-archivo">
           <h4 class="nombre-archivo">{{ informacionArchivo.nombre }}</h4>
           <p class="estadisticas-archivo">
             {{ cantidadArticulos }} artículos • {{ tamanoArchivo }} KB
           </p>
-          <p class="estadisticas-archivo">{{ fechaCargaFormateada }}</p>
+          <p v-if="fechaCargaFormateada" class="estadisticas-archivo fecha-carga-archivo">
+            <span>Cargado: {{ fechaCargaFormateada.fecha }}</span>
+            <span>{{ fechaCargaFormateada.hora }}</span>
+          </p>
+          <p v-else class="estadisticas-archivo">Fecha de carga no disponible</p>
           <p class="estado-archivo">Base de datos lista para búsqueda</p>
-        </div>
-        <div class="acciones-archivo">
-          <button
-            type="button"
-            class="boton-cambiar-archivo"
-            @click="abrirSelectorArchivo"
-            title="Cambiar archivo"
-          >
-            <IconRefresh :size="16" />
-          </button>
-          <button
-            type="button"
-            class="boton-limpiar-archivo"
-            @click="limpiarBaseDatos"
-            title="Limpiar base de datos"
-          >
-            <IconTrash :size="16" />
-          </button>
         </div>
       </div>
     </div>
@@ -228,8 +236,12 @@ const textoBoton = computed(() => {
 
 const fechaCargaFormateada = computed(() => {
   const fecha = informacionArchivo.value?.fechaCargaExcel
-  if (!fecha || Number.isNaN(new Date(fecha).getTime())) return 'Fecha de carga no disponible'
-  return `Cargado: ${new Intl.DateTimeFormat('es-UY', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(fecha))}`
+  if (!fecha || Number.isNaN(new Date(fecha).getTime())) return null
+  const fechaCarga = new Date(fecha)
+  return {
+    fecha: new Intl.DateTimeFormat('es-UY', { dateStyle: 'medium' }).format(fechaCarga),
+    hora: new Intl.DateTimeFormat('es-UY', { timeStyle: 'short' }).format(fechaCarga),
+  }
 })
 
 const tamanoArchivo = computed(() => {

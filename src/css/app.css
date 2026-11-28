@@ -2074,7 +2074,13 @@ button {
   border-radius: 8px;
   background: color-mix(in oklab, var(--color-exito) 10%, var(--color-superficie));
   display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.encabezado-archivo {
+  display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 12px;
 }
 .icono-archivo {
@@ -2082,18 +2088,27 @@ button {
   flex-shrink: 0;
 }
 .detalles-archivo {
-  flex-grow: 1;
+  min-width: 0;
 }
 .nombre-archivo {
   margin: 0 0 4px 0;
   font-size: 14px;
   font-weight: 600;
   color: var(--color-exito);
+  overflow-wrap: anywhere;
 }
 .estadisticas-archivo {
   margin: 0 0 4px 0;
   font-size: 12px;
   color: var(--color-texto-secundario);
+}
+.fecha-carga-archivo {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 4px;
+}
+.fecha-carga-archivo span {
+  white-space: nowrap;
 }
 .estado-archivo {
   margin: 0;
