@@ -1,21 +1,21 @@
 <template>
   <div class="tutorial-etiquetas">
     <p class="tutorial-descripcion">
-      El módulo de <strong>Etiquetas</strong> te permite generar etiquetas profesionales con códigos
-      de barras en formato Code 39, listas para imprimir en diferentes tamaños.
+      El módulo de <strong>Etiquetas</strong> permite preparar etiquetas de artículos con códigos
+      de barras Code 39 y etiquetas de estantes en diferentes tamaños.
     </p>
 
     <div class="seccion-pasos">
       <h4 class="subtitulo-tutorial">
         <IconList :stroke="2" class="icono-subtitulo" />
-        Pasos básicos
+        Etiquetas de artículos
       </h4>
 
       <div class="paso">
         <div class="numero-paso">1</div>
         <div class="contenido-paso">
-          <strong>Tamaño de etiqueta:</strong> Actualmente solo está disponible el tamaño 10x15cm.
-          Más tamaños estarán disponibles próximamente.
+          <strong>Elegir modo y tamaño:</strong> Seleccioná «Artículos» y elegí 10 × 15 cm,
+          2,5 × 6,7 cm o 5 × 2,5 cm.
         </div>
       </div>
 
@@ -30,8 +30,7 @@
               cámara
             </li>
             <li>
-              <IconTag :stroke="2" class="icono-inline" /> Recibí etiquetas desde el módulo de
-              Ubicaciones
+              <IconTag :stroke="2" class="icono-inline" /> Recibí artículos desde Ubicaciones, Stock, Listados o Consulta de ubicación
             </li>
           </ul>
         </div>
@@ -58,9 +57,45 @@
       <div class="paso">
         <div class="numero-paso">5</div>
         <div class="contenido-paso">
-          <strong>Generar PDF:</strong> Presioná el botón
-          <IconSend :stroke="2" class="icono-inline" /> para crear un documento PDF con todas las
-          etiquetas listas para imprimir.
+          <strong>Generar documento:</strong> En Android, usá el botón
+          <IconSend :stroke="2" class="icono-inline" /> para compartir el PDF. En la web podés
+          descargarlo y, en un navegador de escritorio, imprimir directamente.
+        </div>
+      </div>
+    </div>
+
+    <div class="seccion-pasos">
+      <h4 class="subtitulo-tutorial">
+        <IconList :stroke="2" class="icono-subtitulo" />
+        Etiquetas de estantes
+      </h4>
+      <div class="paso">
+        <div class="numero-paso">1</div>
+        <div class="contenido-paso">
+          <strong>Elegir modo y tamaño:</strong> Seleccioná «Estantes» y la medida de etiqueta que
+          vas a imprimir.
+        </div>
+      </div>
+      <div class="paso">
+        <div class="numero-paso">2</div>
+        <div class="contenido-paso">
+          <strong>Configurar estanterías:</strong> Indicá cuántas estanterías iguales necesitás,
+          cuántas columnas tienen y cuántos niveles tiene cada columna. Las columnas se identifican
+          con letras y los niveles con números, por ejemplo A1 y B2.
+        </div>
+      </div>
+      <div class="paso">
+        <div class="numero-paso">3</div>
+        <div class="contenido-paso">
+          <strong>Revisar y agregar:</strong> Comprobá la vista previa y el resumen, y tocá «Agregar
+          etiquetas de estantes». Después podés ajustar las copias o quitar etiquetas de la lista.
+        </div>
+      </div>
+      <div class="paso">
+        <div class="numero-paso">4</div>
+        <div class="contenido-paso">
+          <strong>Generar documento:</strong> Compartí o descargá el PDF, o imprimí desde un navegador
+          de escritorio. Se usan las etiquetas del modo seleccionado.
         </div>
       </div>
     </div>
@@ -109,6 +144,13 @@
           ><strong>Artículos nuevos:</strong> Los códigos que no existen en la base de datos se
           marcan en rojo, pero podés agregarlos igual (útil para productos nuevos).</span
         >
+      </div>
+
+      <div class="tip">
+        <IconClock :stroke="2" class="icono-tip" />
+        <span><strong>Memorias de artículos:</strong> Las descripciones y tamaños de letra editados
+          se recuerdan por código y medida. Entrá en «Memorias» para exportarlas o importarlas y
+          llevarlas a otro dispositivo.</span>
       </div>
 
       <div class="tip">

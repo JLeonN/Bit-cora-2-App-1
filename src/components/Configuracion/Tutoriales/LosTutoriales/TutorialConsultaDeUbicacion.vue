@@ -2,13 +2,13 @@
   <div class="tutorial-consulta">
     <p class="tutorial-descripcion">
       El módulo de <strong>Consulta De Ubicación</strong> permite buscar un artículo por código,
-      nombre o escaneo para ver su historial de ubicaciones y actualizarlo si es necesario.
+      nombre o escaneo, o consultar los artículos registrados en una ubicación.
     </p>
 
     <div class="seccion-pasos">
       <h4 class="subtitulo-tutorial">
         <IconList :stroke="2" class="icono-subtitulo" />
-        Pasos básicos
+        Buscar artículo
       </h4>
 
       <div class="paso">
@@ -23,7 +23,7 @@
       <div class="paso">
         <div class="numero-paso">2</div>
         <div class="contenido-paso">
-          <strong>Buscar artículo:</strong> Escribí código o nombre y seleccioná desde el buscador
+          <strong>Buscar artículo:</strong> Elegí «Buscar artículo», escribí código o nombre y seleccioná desde el buscador
           inteligente, o usá la cámara para escanear.
         </div>
       </div>
@@ -31,8 +31,8 @@
       <div class="paso">
         <div class="numero-paso">3</div>
         <div class="contenido-paso">
-          <strong>Revisar resultado:</strong> Verás el historial de ubicaciones con la más nueva
-          primero, seguido del nombre y código del artículo.
+          <strong>Revisar resultado:</strong> Verás la ubicación vigente, el historial, la ubicación original del
+          Excel, el nombre, el código y el stock del artículo.
         </div>
       </div>
 
@@ -48,7 +48,7 @@
         <div class="numero-paso">5</div>
         <div class="contenido-paso">
           <strong>Actualizar ubicación:</strong> Presioná "Actualizar ubicación", escribí el nuevo
-          valor y guardá.
+          valor y guardá. Los artículos inexistentes en la base no permiten actualizar su ubicación.
         </div>
       </div>
 
@@ -65,6 +65,35 @@
         <div class="contenido-paso">
           <strong>Enviar artículo:</strong> Podés dejarlo pendiente en Stock, elegir un listado de
           destino o indicar cuántas copias enviar a Etiquetas. El artículo consultado sigue visible.
+        </div>
+      </div>
+    </div>
+
+    <div class="seccion-pasos">
+      <h4 class="subtitulo-tutorial">
+        <IconList :stroke="2" class="icono-subtitulo" />
+        Buscar ubicación
+      </h4>
+      <div class="paso">
+        <div class="numero-paso">1</div>
+        <div class="contenido-paso">
+          <strong>Consultar:</strong> Elegí «Buscar ubicación», escribí una ubicación, por ejemplo 3B7,
+          y tocá «Buscar».
+        </div>
+      </div>
+      <div class="paso">
+        <div class="numero-paso">2</div>
+        <div class="contenido-paso">
+          <strong>Revisar resultados:</strong> Verás los artículos registrados, sus códigos y el stock
+          del Excel. También se indican otras formas en que está registrada la ubicación. Si corresponde,
+          podés elegir una sugerencia de otro piso.
+        </div>
+      </div>
+      <div class="paso">
+        <div class="numero-paso">3</div>
+        <div class="contenido-paso">
+          <strong>Enviar resultados:</strong> Usá «Enviar todos a Stock» o «Enviar todos a Etiquetas»
+          para trabajar con los artículos encontrados.
         </div>
       </div>
     </div>
