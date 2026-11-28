@@ -44,18 +44,11 @@
               <IconPackages class="icono-stock-estante" :size="20" :stroke="2" />
               <span>{{ enviandoStockEstante ? 'Enviando…' : 'Enviar todos a Stock' }}</span>
             </button>
-            <button type="button" class="boton-accion-general boton-enviar-etiquetas" :aria-expanded="mostrarEnvioEtiquetasEstante" @click="mostrarEnvioEtiquetasEstante = !mostrarEnvioEtiquetasEstante">
+            <button type="button" class="boton-accion-general boton-enviar-etiquetas" :disabled="enviandoEtiquetasEstante" @click="enviarEstanteAEtiquetas">
               <IconTag :size="20" />
-              <span>{{ mostrarEnvioEtiquetasEstante ? 'Cerrar envío a Etiquetas' : 'Enviar todos a Etiquetas' }}</span>
+              <span>{{ enviandoEtiquetasEstante ? 'Enviando…' : 'Enviar todos a Etiquetas' }}</span>
             </button>
           </div>
-          <form v-if="mostrarEnvioEtiquetasEstante" class="panel-envio-consulta" @submit.prevent="enviarEstanteAEtiquetas">
-            <label for="copias-estante">Copias por artículo</label>
-            <input id="copias-estante" v-model.number="copiasEstante" type="number" min="1" step="1" inputmode="numeric" class="input-copias-consulta" :disabled="enviandoEtiquetasEstante" required />
-            <button type="submit" class="boton-confirmar-envio" :disabled="enviandoEtiquetasEstante">
-              {{ enviandoEtiquetasEstante ? 'Enviando…' : 'Enviar a Etiquetas' }}
-            </button>
-          </form>
         </div>
       </div>
     </section>
@@ -318,8 +311,6 @@ const ubicacionBuscada = ref('')
 const ubicacionConsultada = ref('')
 const resultadosEstante = ref([])
 const sugerenciasPisos = ref([])
-const mostrarEnvioEtiquetasEstante = ref(false)
-const copiasEstante = ref(1)
 const enviandoStockEstante = ref(false)
 const enviandoEtiquetasEstante = ref(false)
 const variantesUbicacion = computed(() => [...new Set(
@@ -337,8 +328,6 @@ function cambiarModoConsulta(modo) {
   ubicacionConsultada.value = ''
   resultadosEstante.value = []
   sugerenciasPisos.value = []
-  mostrarEnvioEtiquetasEstante.value = false
-  copiasEstante.value = 1
   mensajeConsultaEstante.value = ''
 }
 
@@ -347,8 +336,6 @@ async function consultarEstante() {
   ubicacionConsultada.value = ''
   resultadosEstante.value = []
   sugerenciasPisos.value = []
-  mostrarEnvioEtiquetasEstante.value = false
-  copiasEstante.value = 1
   mensajeConsultaEstante.value = ''
   if (!ubicacion) {
     mensajeConsultaEstante.value = 'Ingresá una ubicación para buscar.'
@@ -424,14 +411,9 @@ async function enviarEstanteAStock() {
 
 async function enviarEstanteAEtiquetas() {
   if (!resultadosEstante.value.length || enviandoEtiquetasEstante.value) return
-  if (!Number.isSafeInteger(copiasEstante.value) || copiasEstante.value < 1) {
-    Notify.create({ type: 'warning', message: 'Ingresá una cantidad válida de copias', position: 'top' })
-    return
-  }
   enviandoEtiquetasEstante.value = true
   try {
-    const resultado = await agregarEtiquetasDesdeArticulos(resultadosEstante.value, copiasEstante.value)
-    mostrarEnvioEtiquetasEstante.value = false
+    const resultado = await agregarEtiquetasDesdeArticulos(resultadosEstante.value, 1)
     Notify.create({ type: 'positive', message: `${resultado.cantidad} artículos enviados a Etiquetas`, position: 'top' })
   } catch (error) {
     Notify.create({ type: 'negative', message: error.message || 'No se pudieron enviar los artículos a Etiquetas', position: 'top' })
