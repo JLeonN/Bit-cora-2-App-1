@@ -53,11 +53,11 @@ function dibujarEtiquetaVectorial(pdf, etiquetaPreparada, configuracion) {
 
   const arribaDescripcion = layout.descripcion.posicionY - layout.descripcion.tamanoPt * MM_POR_PT * 0.79
   const interlineado = layout.descripcion.interlineadoPt * MM_POR_PT
-  pdf.setFontSize(layout.descripcion.tamanoPt)
   layout.descripcion.lineas.forEach((linea, indice) => {
     if (!linea.texto) return
+    pdf.setFontSize(linea.tamanoPt)
     pdf.text(linea.texto, configuracion.pagina.ancho / 2, arribaDescripcion + indice * interlineado,
-      { align: 'center', baseline: 'top', maxWidth: anchoTexto })
+      { align: 'center', baseline: 'top', ...(layout.codigo.texto ? { maxWidth: anchoTexto } : {}) })
   })
   pdf.setFont('helvetica', 'normal')
   pdf.setFontSize(layout.ubicacion.tamanoPt)

@@ -8,7 +8,7 @@
       />
       <!-- Campo Código con buscador integrado -->
       <div class="campo-con-buscador">
-        <label for="codigo-etiqueta">Código del artículo</label>
+        <label for="codigo-etiqueta">Código del artículo (opcional)</label>
         <div class="input-con-boton">
           <input
             id="codigo-etiqueta"
@@ -133,6 +133,7 @@ import CamaraEscaneo from '../Ubicaciones/CamaraEscaneo.vue'
 import { obtenerArticulosCargados } from '../../BaseDeDatos/LectorExcel.js'
 import { normalizarInputPreservandoCursor } from '../Compartidos/NormalizarInputCursor.js'
 import { obtenerArticuloPorCodigoEscaneado } from '../Compartidos/CodigoEscaner.js'
+import { normalizarUbicacionEtiqueta } from './NormalizarUbicacionEtiqueta.js'
 import {
   AMBITOS_CONTEXTO_ARTICULO,
   obtenerContextoArticulo,
@@ -362,14 +363,6 @@ function agregarEtiqueta() {
   animarErrorCodigo.value = false
 
   // Validaciones
-  if (!codigoIngresado.value.trim()) {
-    mostrarErrorCodigo.value = true
-    animarErrorCodigo.value = true
-    setTimeout(() => (animarErrorCodigo.value = false), 500)
-    inputCodigo.value?.focus()
-    return
-  }
-
   if (!descripcionIngresada.value.trim()) {
     mostrarErrorDescripcion.value = true
     return
@@ -387,7 +380,7 @@ function agregarEtiqueta() {
   emit('agregar-etiqueta', {
     codigo: codigoIngresado.value.trim().toUpperCase(),
     descripcion: descripcionIngresada.value.trim(),
-    ubicacion: ubicacionFinal || 'Sin ubicación',
+    ubicacion: normalizarUbicacionEtiqueta(ubicacionFinal),
     cantidad: cantidadCopias.value,
   })
 

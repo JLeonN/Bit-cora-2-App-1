@@ -37,7 +37,7 @@
       ref="tarjetaAgregarRef"
       :titulo="modoEtiquetas === 'articulos' ? 'Agregar etiquetas' : 'Agregar estantes'"
       :expandida-por-defecto="false"
-      :descripcion-resumen="modoEtiquetas === 'articulos' ? 'Ingresá código, descripción, ubicación y cantidad para crear etiquetas.' : 'Generá ubicaciones ordenadas por columna y nivel.'"
+      :descripcion-resumen="modoEtiquetas === 'articulos' ? 'Ingresá descripción, ubicación, cantidad y, si lo tenés, código.' : 'Generá ubicaciones ordenadas por columna y nivel.'"
       :ocultar-resumen-al-expandir="true"
     >
       <template #accionEncabezado>
@@ -74,8 +74,8 @@
         </button>
       </template>
       <p v-if="modoEtiquetas === 'articulos'" class="texto-agregar-etiquetas-completo">
-        Ingresá código, descripción, ubicación y cantidad para crear etiquetas. También podés escanear el
-        código para cargar más rápido y luego ajustar la descripción antes de guardar.
+        Ingresá descripción, ubicación y cantidad para crear etiquetas. Si tenés código, también podés escanearlo
+        para cargar más rápido y luego ajustar la descripción antes de guardar.
       </p>
       <FormularioEtiqueta
         v-if="modoEtiquetas === 'articulos'"
@@ -110,7 +110,7 @@
 
     <ModalEliminar
       v-if="mostrarModalEliminar"
-      :texto="`la etiqueta del artículo ${etiquetaAEliminar?.codigo}`"
+      :texto="`la etiqueta del artículo ${etiquetaAEliminar?.codigo || etiquetaAEliminar?.descripcion}`"
       @confirmar="confirmarEliminar"
       @cerrar="cerrarModalEliminar"
       @modal-abierto="manejarModalAbierto"
@@ -437,7 +437,7 @@ async function guardarMemoriaDesdeEtiqueta(etiqueta, tamano = tamanoSeleccionado
 async function agregarEtiqueta(etiqueta) {
   const etiquetaConIdBase = {
     ...etiqueta,
-    id: Date.now(),
+    id: globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(36).slice(2)}`,
     tamano: tamanoSeleccionado.value,
     descripcionOriginal: String(etiqueta?.descripcion || ''),
     descripcionesPorTamano: { [tamanoSeleccionado.value]: String(etiqueta?.descripcion || '') },
@@ -477,7 +477,7 @@ async function confirmarEtiquetaEditada({ etiqueta, tamano, alTerminar }) {
     return
   }
   try {
-    if (!String(etiquetaEditada.codigo || '').trim()) throw new Error('El código no puede estar vacío.')
+    if (!String(etiquetaEditada.descripcion || '').trim()) throw new Error('La descripción no puede estar vacía.')
     await guardarMemoriaDesdeEtiqueta(etiquetaEditada, tamano)
     const anterior = listaEtiquetas.value[indice]
     listaEtiquetas.value[indice] = guardarDescripcionDeTamano({
@@ -491,10 +491,10 @@ async function confirmarEtiquetaEditada({ etiqueta, tamano, alTerminar }) {
       tamanoDescripcionPt: etiquetaEditada.tamanoDescripcionPt,
     })
     await persistirEtiquetas()
-    Notify.create({ type: 'positive', message: `Memoria guardada para ${etiquetaEditada.codigo}`, position: 'top', timeout: 1300 })
+    Notify.create({ type: 'positive', message: etiquetaEditada.codigo ? `Memoria guardada para ${etiquetaEditada.codigo}` : 'Etiqueta actualizada', position: 'top', timeout: 1300 })
     alTerminar(true)
   } catch (error) {
-    Notify.create({ type: 'negative', message: `No se guardó la memoria: ${error.message}`, position: 'top', timeout: 3000 })
+    Notify.create({ type: 'negative', message: `No se guardó la etiqueta: ${error.message}`, position: 'top', timeout: 3000 })
     alTerminar(false)
   }
 }

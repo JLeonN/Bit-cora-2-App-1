@@ -3,6 +3,8 @@ import { configuracionEtiqueta10x15 } from './ConfiguracionesDeEtiquetas/Configu
 import { TAMANO_ETIQUETA_CHICA, TAMANO_ETIQUETA_5X2P5 } from './ConfiguracionesDeEtiquetas/TamanosEtiqueta.js'
 import { calcularLayoutEtiquetaChica } from './UsoLayoutEtiquetaChica.js'
 import { calcularLayoutEtiqueta5x2p5 } from './UsoLayoutEtiqueta5x2p5.js'
+import { calcularDescripcionSinCodigo } from './CalcularDescripcionSinCodigo.js'
+import { normalizarUbicacionEtiqueta } from './NormalizarUbicacionEtiqueta.js'
 
 const FAMILIA_FUENTE_ETIQUETA = "'Arial Black', Arial, Helvetica, sans-serif"
 const ANCHO_REFERENCIA_PREVIEW = 1500
@@ -125,7 +127,7 @@ export const calcularLayoutEtiquetaPreview = ({
   const codigoNormalizado = String(etiqueta.codigo || '').trim().toUpperCase()
   const descripcionConSaltos = normalizarSaltosDescripcion(etiqueta.descripcion).trim().toUpperCase()
   const descripcionNormalizada = normalizarTextoDescripcion(etiqueta.descripcion)
-  const ubicacionNormalizada = String(etiqueta.ubicacion || 'Sin ubicación').trim() || 'Sin ubicación'
+  const ubicacionNormalizada = normalizarUbicacionEtiqueta(etiqueta.ubicacion)
   const anchoMaximoCodigoPx = anchoReferenciaPx * 0.93
   const tamanoCodigoInicialPx = Math.max(22, altoReferenciaPx * 0.19)
   const tamanoCodigoMinimoPx = Math.max(12, altoReferenciaPx * 0.1)
@@ -178,7 +180,7 @@ export const calcularLayoutEtiquetaPreview = ({
     ...linea,
     tamanoPt: pxAPt(linea.tamanoPx, altoReferenciaPx, pagina.alto),
   }))
-  return {
+  const layout = {
     codigo: {
       texto: codigoNormalizado,
       tamanoPt: pxAPt(tamanoCodigoPx, altoReferenciaPx, pagina.alto),
@@ -203,6 +205,8 @@ export const calcularLayoutEtiquetaPreview = ({
       posicionY: pagina.alto - pxAMm(altoReferenciaPx * 0.025, altoReferenciaPx, pagina.alto),
     },
   }
+  if (!codigoNormalizado) layout.descripcion = calcularDescripcionSinCodigo({ etiqueta, configuracion, ubicacion: layout.ubicacion })
+  return layout
 }
 
 export const convertirLayoutPreviewAPixeles = ({

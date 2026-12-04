@@ -111,6 +111,7 @@ import {
 } from '../Compartidos/OrdenarColeccion.js'
 import { obtenerArticulosCargados } from '../../BaseDeDatos/LectorExcel.js'
 import { usarCodigoBarraEtiqueta } from './UsoCodigoBarraEtiqueta.js'
+import { normalizarUbicacionEtiqueta } from './NormalizarUbicacionEtiqueta.js'
 import { TAMANO_ETIQUETA_CHICA, TAMANO_ETIQUETA_5X2P5 } from './ConfiguracionesDeEtiquetas/TamanosEtiqueta.js'
 import {
   guardarPreferenciaOrdenEtiquetas,
@@ -208,7 +209,7 @@ async function confirmarEdicionInline(indice) {
   }
   if (Object.prototype.hasOwnProperty.call(borrador, 'ubicacion')) {
     const ubicacionNormalizada = String(borrador.ubicacion || '').toUpperCase().replace(/\s+/g, '-').replace(/^-+|-+$/g, '')
-    etiquetaActualizada.ubicacion = ubicacionNormalizada || 'Sin ubicación'
+    etiquetaActualizada.ubicacion = normalizarUbicacionEtiqueta(ubicacionNormalizada)
   }
   indicesGuardando.add(indice)
   const guardado = await new Promise((resolve) => {
@@ -315,7 +316,7 @@ function esUbicacionSL(ubicacion) {
 function obtenerNombreArticulo(etiqueta) {
   const codigo = etiqueta?.codigo
   if (!codigo || typeof codigo !== 'string') {
-    return 'Artículo inexistente'
+    return etiqueta?.descripcion || ''
   }
   try {
     const articulosCargados = obtenerArticulosCargados()
@@ -352,7 +353,7 @@ function obtenerEtiquetasOrdenadas() {
 
 function esArticuloInexistente(codigo) {
   if (!codigo || typeof codigo !== 'string') {
-    return true
+    return false
   }
   try {
     const articulosCargados = obtenerArticulosCargados()

@@ -1,6 +1,8 @@
 import { calcularLayoutCodigoBarraChica } from './CalcularLayoutCodigoBarraChica.js'
 import { calcularTamanoCodigoChico } from './CalcularTamanoCodigoChico.js'
 import { medirAnchoTextoEtiquetaChica } from './MedirTextoEtiquetaChica.js'
+import { calcularDescripcionSinCodigo } from './CalcularDescripcionSinCodigo.js'
+import { normalizarUbicacionEtiqueta } from './NormalizarUbicacionEtiqueta.js'
 
 const MM_POR_PT = 0.352777778
 const TAMANO_MINIMO_PT = 4
@@ -16,7 +18,7 @@ export function calcularLayoutEtiqueta5x2p5({ etiqueta = {}, configuracion, anch
   const codigo = String(etiqueta.codigo || '').trim().toUpperCase()
   const descripcion = String(etiqueta.descripcion || '').replace(/\r\n/g, '\n').replace(/\r/g, '\n').toUpperCase()
   const lineas = descripcion.split('\n').slice(0, configuracion.descripcion.maximoLineas)
-  const ubicacion = String(etiqueta.ubicacion || 'Sin ubicación').trim() || 'Sin ubicación'
+  const ubicacion = normalizarUbicacionEtiqueta(etiqueta.ubicacion)
   const tamanoCodigo = calcularTamanoCodigoChico(codigo, anchoDisponible)
   let tamanoDescripcion = TAMANO_MAXIMO_AUTOMATICO_PT
   while (tamanoDescripcion > TAMANO_MINIMO_PT && (
@@ -28,7 +30,7 @@ export function calcularLayoutEtiqueta5x2p5({ etiqueta = {}, configuracion, anch
   const tamanoFinal = etiqueta.tamanoDescripcionPt !== null && etiqueta.tamanoDescripcionPt !== undefined && Number.isFinite(tamanoManual)
     ? Math.min(40, Math.max(2, tamanoManual))
     : tamanoAutomatico
-  return {
+  const layout = {
     codigo: { texto: codigo, tamanoPt: tamanoCodigo, posicionY: margen + tamanoCodigo * MM_POR_PT * 0.79 },
     codigoBarra: calcularLayoutCodigoBarraChica(configuracion),
     descripcion: {
@@ -45,4 +47,6 @@ export function calcularLayoutEtiqueta5x2p5({ etiqueta = {}, configuracion, anch
     },
     anchoReferenciaPx,
   }
+  if (!codigo) layout.descripcion = calcularDescripcionSinCodigo({ etiqueta, configuracion, ubicacion: layout.ubicacion })
+  return layout
 }

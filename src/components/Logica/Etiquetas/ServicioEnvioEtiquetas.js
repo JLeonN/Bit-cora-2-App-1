@@ -2,6 +2,7 @@ import {
   guardarEtiquetas,
   obtenerEtiquetas,
 } from '../../BaseDeDatos/usoAlmacenamientoEtiquetas.js'
+import { normalizarUbicacionEtiqueta } from './NormalizarUbicacionEtiqueta.js'
 
 function crearIdentificador(indice = 0) {
   return Date.now() + indice + Math.floor(Math.random() * 1000)
@@ -14,9 +15,7 @@ export function crearEtiquetaDesdeArticulo(articulo, indice = 0, cantidad = 1) {
       .trim()
       .toUpperCase(),
     descripcion: String(articulo?.nombre || articulo?.descripcion || '').trim(),
-    ubicacion: String(articulo?.ubicacion || articulo?.ubicacionActual || '')
-      .trim()
-      .toUpperCase(),
+    ubicacion: normalizarUbicacionEtiqueta(articulo?.ubicacion || articulo?.ubicacionActual),
     cantidad,
     tamano: '10x15cm',
   }
