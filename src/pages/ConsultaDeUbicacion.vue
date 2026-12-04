@@ -138,7 +138,7 @@
           {{ mostrarEditorUbicacion ? 'Cancelar actualización' : 'Actualizar ubicación' }}
         </button>
 
-        <transition name="mostrar-editor">
+        <transition name="mostrar-editor" @after-enter="mostrarContenidoDesplegado">
           <form
             v-if="mostrarEditorUbicacion"
             class="editor-ubicacion"
@@ -182,7 +182,7 @@
             >
               {{ mostrarEnvioListado ? 'Cerrar envío a Listado' : 'Enviar a Listado' }}
             </button>
-            <transition name="mostrar-editor">
+            <transition name="mostrar-editor" @after-enter="mostrarContenidoDesplegado">
               <div v-if="mostrarEnvioListado" id="panel-envio-listado" class="panel-envio-consulta">
                 <GestorListados
                   :listados="listadosDisponibles"
@@ -207,7 +207,7 @@
             >
               {{ mostrarEnvioEtiquetas ? 'Cerrar envío a Etiquetas' : 'Enviar a Etiquetas' }}
             </button>
-            <transition name="mostrar-editor">
+            <transition name="mostrar-editor" @after-enter="mostrarContenidoDesplegado">
               <form v-if="mostrarEnvioEtiquetas" id="panel-envio-etiquetas" class="panel-envio-consulta" @submit.prevent="enviarAEtiquetas">
                 <label for="copias-consulta">Cantidad de copias</label>
                 <div class="controles-copias-consulta">
@@ -474,6 +474,22 @@ const historialVisual = computed(() => {
 const esUbicacionOriginalSL = computed(
   () => (articuloConsultado.value?.ubicacionAntigua || '').trim().toUpperCase() === 'SL',
 )
+
+const mostrarContenidoDesplegado = (elemento) => {
+  const ventanaVisual = window.visualViewport
+  const limiteSuperior = (ventanaVisual?.offsetTop || 0)
+    + (document.querySelector('.q-header')?.getBoundingClientRect().height || 0) + 8
+  let limiteInferior = (ventanaVisual?.offsetTop || 0) + (ventanaVisual?.height || window.innerHeight) - 8
+  const barraInferior = document.querySelector('.barra-botones-inferior')?.getBoundingClientRect()
+  if (barraInferior && barraInferior.top < limiteInferior && barraInferior.bottom > limiteSuperior) {
+    limiteInferior = barraInferior.top - 8
+  }
+  const panel = elemento.getBoundingClientRect()
+  const desplazamiento = panel.height > limiteInferior - limiteSuperior
+    ? panel.top - limiteSuperior
+    : Math.max(0, panel.bottom - limiteInferior)
+  if (desplazamiento > 0) window.scrollBy({ top: desplazamiento, behavior: 'smooth' })
+}
 
 const cerrarPanelesEnvio = () => {
   mostrarEnvioListado.value = false
