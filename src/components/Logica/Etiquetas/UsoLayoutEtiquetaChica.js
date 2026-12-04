@@ -25,7 +25,8 @@ export function calcularLayoutEtiquetaChica({ etiqueta = {}, configuracion, anch
     lineas.some((linea) => medirAnchoTextoEtiquetaChica(linea, tamanoDescripcion) > anchoDisponible) ||
     lineas.length * tamanoDescripcion * MM_POR_PT * 0.95 > altoDisponible
   )) tamanoDescripcion -= 0.25
-  const tamanoAutomatico = Math.max(TAMANO_MINIMO_PT, tamanoDescripcion)
+  const anchoMayor = Math.max(0, ...lineas.map((linea) => medirAnchoTextoEtiquetaChica(linea, tamanoDescripcion)))
+  const tamanoAutomatico = anchoMayor > anchoDisponible ? tamanoDescripcion * anchoDisponible / anchoMayor : tamanoDescripcion
   const tamanoManual = Number(etiqueta.tamanoDescripcionPt)
   const tamanoFinal = etiqueta.tamanoDescripcionPt !== null && etiqueta.tamanoDescripcionPt !== undefined && Number.isFinite(tamanoManual)
     ? Math.min(40, Math.max(2, tamanoManual))

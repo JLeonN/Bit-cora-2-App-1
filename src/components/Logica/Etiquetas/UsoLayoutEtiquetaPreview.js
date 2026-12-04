@@ -169,16 +169,15 @@ export const calcularLayoutEtiquetaPreview = ({
   }
   const tamanoManual = Number(etiqueta.tamanoDescripcionPt)
   const tieneTamanoManual = etiqueta.tamanoDescripcionPt !== null && etiqueta.tamanoDescripcionPt !== undefined && Number.isFinite(tamanoManual)
+  const tamanoAutomaticoPx = tamanoDescripcionPx
+  const lineasAutomaticas = calcularLineasDescripcion(lineasDescripcion, tamanoAutomaticoPx, 1, anchoMaximoDescripcionPx)
   if (tieneTamanoManual) {
     tamanoDescripcionPx = Math.min(80, Math.max(2, tamanoManual)) * MM_POR_PT * altoReferenciaPx / pagina.alto
-    lineasDescripcion = dividirTextoEnLineas(descripcionConSaltos, anchoMaximoDescripcionPx, tamanoDescripcionPx).slice(0, maximoLineasDescripcion)
   }
-  const lineasDescripcionConTamanos = (tieneTamanoManual
-    ? lineasDescripcion.map((texto) => ({ texto, tamanoPx: tamanoDescripcionPx }))
-    : calcularLineasDescripcion(lineasDescripcion, tamanoDescripcionPx, tamanoDescripcionMinimoPx, anchoMaximoDescripcionPx)
-  ).map((linea) => ({
+  const factorTamano = tamanoDescripcionPx / tamanoAutomaticoPx
+  const lineasDescripcionConTamanos = lineasAutomaticas.map((linea) => ({
     ...linea,
-    tamanoPt: pxAPt(linea.tamanoPx, altoReferenciaPx, pagina.alto),
+    tamanoPt: pxAPt(linea.tamanoPx * factorTamano, altoReferenciaPx, pagina.alto),
   }))
   const layout = {
     codigo: {
@@ -218,6 +217,8 @@ export const convertirLayoutPreviewAPixeles = ({
   const { pagina } = configuracion
   const escalaX = anchoPreviewPx / pagina.ancho
   const escalaY = altoPreviewPx / pagina.alto
+  const esEtiquetaChica = configuracion.id === TAMANO_ETIQUETA_CHICA || configuracion.id === TAMANO_ETIQUETA_5X2P5
+  const fuente = esEtiquetaChica ? 'Arial, Helvetica, sans-serif' : FAMILIA_FUENTE_ETIQUETA
   const lineasDescripcion = layout.descripcion.lineas.map((linea) => linea.texto)
   return {
     lineasDescripcion,
@@ -229,7 +230,8 @@ export const convertirLayoutPreviewAPixeles = ({
     })),
     estilos: {
       codigo: {
-        fontFamily: FAMILIA_FUENTE_ETIQUETA,
+        fontFamily: fuente,
+        fontWeight: esEtiquetaChica ? '700' : '800',
         fontSize: `${ptAPx(layout.codigo.tamanoPt, escalaY).toFixed(2)}px`,
         lineHeight: '1.02',
         top: `${(mmAPx(layout.codigo.posicionY, escalaY) - ptAPx(layout.codigo.tamanoPt, escalaY) * 0.79).toFixed(2)}px`,
@@ -241,7 +243,8 @@ export const convertirLayoutPreviewAPixeles = ({
         height: `${(layout.codigoBarra.alto * escalaY).toFixed(2)}px`,
       },
       descripcion: {
-        fontFamily: FAMILIA_FUENTE_ETIQUETA,
+        fontFamily: fuente,
+        fontWeight: esEtiquetaChica ? '700' : '800',
         fontSize: `${ptAPx(layout.descripcion.tamanoPt, escalaY).toFixed(2)}px`,
         lineHeight: `${ptAPx(layout.descripcion.interlineadoPt, escalaY).toFixed(2)}px`,
         top: `${(mmAPx(layout.descripcion.posicionY, escalaY) - ptAPx(layout.descripcion.tamanoPt, escalaY) * 0.79).toFixed(2)}px`,

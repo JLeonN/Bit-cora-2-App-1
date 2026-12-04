@@ -57,7 +57,7 @@ function dibujarEtiquetaVectorial(pdf, etiquetaPreparada, configuracion) {
     if (!linea.texto) return
     pdf.setFontSize(linea.tamanoPt)
     pdf.text(linea.texto, configuracion.pagina.ancho / 2, arribaDescripcion + indice * interlineado,
-      { align: 'center', baseline: 'top', ...(layout.codigo.texto ? { maxWidth: anchoTexto } : {}) })
+      { align: 'center', baseline: 'top' })
   })
   pdf.setFont('helvetica', 'normal')
   pdf.setFontSize(layout.ubicacion.tamanoPt)

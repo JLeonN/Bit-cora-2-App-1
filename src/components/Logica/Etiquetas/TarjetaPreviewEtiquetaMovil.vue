@@ -27,7 +27,7 @@
       <svg v-if="esCodigoValido" ref="svgBarra" class="preview-barra-svg"></svg>
       <p v-else class="preview-barra-invalida">Código no compatible con barras</p>
     </div>
-    <p
+    <div
       v-if="campoEditando !== 'descripcion'"
       class="preview-descripcion-movil editable-preview"
       :class="{ 'descripcion-chica': esChica }"
@@ -43,18 +43,18 @@
       >
         {{ linea.texto }}
       </span>
-    </p>
+    </div>
     <textarea
       v-else
-      ref="textareaDescripcionRef"
+      ref="editorDescripcionRef"
       class="input-inline textarea-descripcion campo-editando"
       :value="borradorDescripcion"
       :style="estiloTextareaDescripcion"
+      aria-label="Editar descripción de la etiqueta"
       @input="actualizarDescripcion"
       @blur="confirmarEdicionSiSaleDeControles"
       @keydown.enter="manejarEnterDescripcion"
       @keydown.esc.prevent="cancelarEdicion()"
-      :rows="filasDescripcionEdicion"
       wrap="off"
     />
     <p
@@ -137,7 +137,7 @@ const emit = defineEmits(['borrador-campo', 'cancelar-edicion', 'confirmar-edici
 const contenedorPreview = ref(null)
 const svgBarra = ref(null)
 const inputCodigoRef = ref(null)
-const textareaDescripcionRef = ref(null)
+const editorDescripcionRef = ref(null)
 const inputUbicacionRef = ref(null)
 const campoEditando = ref('')
 const borradorCodigo = ref('')
@@ -147,7 +147,6 @@ const borradorTamanoDescripcionPt = ref(null)
 const tamanoDescripcionModificado = ref(false)
 const borradorUbicacion = ref('')
 const lineasDescripcionEdicion = ref([])
-const lineasDescripcionEdicionConEstilos = ref([])
 const {
   anchoPreview,
   obtenerEscala,
@@ -171,7 +170,7 @@ const densidad = computed(() => {
   if (anchoPreview.value >= 360) return 'media'
   return 'compacta'
 })
-const descripcionParaLayout = computed(() => (campoEditando.value === 'descripcion'
+const descripcionParaLayout = computed(() => (campoEditando.value === 'descripcion' && descripcionModificada.value
   ? borradorDescripcion.value
   : esChica.value ? props.etiqueta.descripcion : props.nombreArticulo))
 const etiquetaParaLayout = computed(() => ({
@@ -186,40 +185,17 @@ const tamanoDescripcionVisible = computed(() => {
   return (tamanoPx / (0.352777778 * escala)).toFixed(1)
 })
 const lineasDescripcion = computed(() => layoutPreview.value.lineasDescripcion)
-const lineasDescripcionConEstilos = computed(() => {
-  if (campoEditando.value !== 'descripcion') {
-    return layoutPreview.value.lineasDescripcionConEstilos
-  }
-  return lineasDescripcionEdicion.value.map((texto, indice) => ({
-    texto,
-    estilo:
-      lineasDescripcionEdicionConEstilos.value[indice]?.estilo ||
-      lineasDescripcionEdicionConEstilos.value[0]?.estilo ||
-      {},
-  }))
-})
+const lineasDescripcionConEstilos = computed(() => layoutPreview.value.lineasDescripcionConEstilos)
 const maximoRenglonesChica = computed(() => props.etiqueta.codigo ? (props.configuracion.descripcion?.maximoLineas || 4) : Infinity)
-const filasDescripcionEdicion = computed(() => esChica.value && Number.isFinite(maximoRenglonesChica.value)
-  ? maximoRenglonesChica.value
-  : Math.max(3, lineasDescripcionEdicion.value.length || lineasDescripcion.value.length))
 const estiloTextareaDescripcion = computed(() => {
-  const estilo = {
-    ...obtenerEstiloDescripcionParaEdicion(),
-    left: '0',
-    width: '100%',
-  }
-  if (!esChica.value) {
-    const altoPreview = anchoPreview.value * props.configuracion.pagina.alto / props.configuracion.pagina.ancho
-    const altoTexto = normalizarSaltosLocales(borradorDescripcion.value).split('\n').length * obtenerNumeroDesdePx(estilo.lineHeight, 0) + 4
-    return { ...estilo, height: `${Math.max(altoPreview * 0.55, altoTexto).toFixed(2)}px` }
-  }
-  const inicio = obtenerNumeroDesdePx(layoutPreview.value.estilos.descripcion.top, 0)
-  const ubicacion = obtenerNumeroDesdePx(layoutPreview.value.estilos.ubicacion.top, 0)
-  const separacion = anchoPreview.value * 0.012
-  const altoDisponible = Math.max(0, ubicacion - inicio - separacion)
-  const altoManual = borradorTamanoDescripcionPt.value === null ? 0 :
-    normalizarSaltosLocales(borradorDescripcion.value).split('\n').length * obtenerNumeroDesdePx(estilo.lineHeight, 0) + 4
-  return { ...estilo, height: `${Math.max(altoDisponible, altoManual).toFixed(2)}px` }
+  const estilo = layoutPreview.value.estilos.descripcion
+  const tamanos = layoutPreview.value.lineasDescripcionConEstilos
+    .filter((linea) => linea.texto.trim())
+    .map((linea) => obtenerNumeroDesdePx(linea.estilo.fontSize))
+    .filter((tamano) => tamano !== null)
+  const tamano = tamanos.length ? Math.min(...tamanos) : obtenerNumeroDesdePx(estilo.fontSize, 1)
+  const alto = normalizarSaltosLocales(borradorDescripcion.value).split('\n').length * obtenerNumeroDesdePx(estilo.lineHeight, 0) + 8
+  return { ...estilo, left: '0', width: '100%', fontSize: `${tamano}px`, height: `${alto}px` }
 })
 const normalizarCodigo = (valor) => String(valor || '').trim().toUpperCase()
 const normalizarSaltosLocales = (valor) => String(valor || '').replace(/\r\n/g, '\n').replace(/\r/g, '\n')
@@ -236,19 +212,6 @@ function obtenerNumeroDesdePx(valor, fallback = null) {
   return Number.isFinite(numero) ? numero : fallback
 }
 
-function obtenerEstiloDescripcionParaEdicion() {
-  const estiloBase = layoutPreview.value.estilos.descripcion
-  const tamanos = layoutPreview.value.lineasDescripcionConEstilos
-    .filter((linea) => linea.texto.trim())
-    .map((linea) => obtenerNumeroDesdePx(linea.estilo.fontSize))
-    .filter((tamano) => tamano !== null)
-  const tamanoMinimo = tamanos.length ? Math.min(...tamanos) : obtenerNumeroDesdePx(estiloBase.fontSize, 1)
-  return {
-    ...estiloBase,
-    fontSize: `${tamanoMinimo.toFixed(2)}px`,
-  }
-}
-
 function iniciarEdicion(campo) {
   if (campo === 'codigo') {
     borradorCodigo.value = props.etiqueta?.codigo || ''
@@ -258,10 +221,6 @@ function iniciarEdicion(campo) {
   }
   if (campo === 'descripcion') {
     lineasDescripcionEdicion.value = [...lineasDescripcion.value]
-    lineasDescripcionEdicionConEstilos.value = layoutPreview.value.lineasDescripcionConEstilos.map((linea) => ({
-      texto: linea.texto,
-      estilo: { ...linea.estilo },
-    }))
     borradorDescripcion.value = !props.etiqueta.codigo ? props.etiqueta.descripcion || '' : esChica.value
       ? limitarRenglonesChica(props.etiqueta.descripcion || '')
       : lineasDescripcionEdicion.value.join('\n')
@@ -269,7 +228,7 @@ function iniciarEdicion(campo) {
     borradorTamanoDescripcionPt.value = props.etiqueta.tamanoDescripcionPt ?? null
     tamanoDescripcionModificado.value = false
     campoEditando.value = campo
-    nextTick(() => textareaDescripcionRef.value?.focus())
+    nextTick(() => editorDescripcionRef.value?.focus())
     return
   }
   borradorUbicacion.value = normalizarUbicacionEtiqueta(props.etiqueta?.ubicacion)
@@ -296,9 +255,7 @@ function manejarEnterDescripcion(evento) {
   const campo = evento.target
   const texto = String(campo.value || '')
   const candidato = `${texto.slice(0, campo.selectionStart)}\n${texto.slice(campo.selectionEnd)}`
-  if (normalizarSaltosLocales(candidato).split('\n').length > maximoRenglonesChica.value) {
-    evento.preventDefault()
-  }
+  if (normalizarSaltosLocales(candidato).split('\n').length > maximoRenglonesChica.value) evento.preventDefault()
 }
 
 function ajustarTamanoDescripcion(cambio) {
@@ -318,7 +275,7 @@ function restablecerTamanoAutomatico() {
 function confirmarEdicionSiSaleDeControles(evento) {
   const siguiente = evento.relatedTarget
   if (campoEditando.value === 'descripcion' && (
-    siguiente === textareaDescripcionRef.value || siguiente?.closest?.('.controles-tamano-descripcion')
+    siguiente === editorDescripcionRef.value || siguiente?.closest?.('.controles-tamano-descripcion')
   )) return
   confirmarEdicion()
 }
@@ -355,7 +312,6 @@ function cancelarEdicion() {
   borradorDescripcion.value = props.nombreArticulo || ''
   borradorUbicacion.value = normalizarUbicacionEtiqueta(props.etiqueta?.ubicacion)
   lineasDescripcionEdicion.value = []
-  lineasDescripcionEdicionConEstilos.value = []
   descripcionModificada.value = false
   borradorTamanoDescripcionPt.value = null
   tamanoDescripcionModificado.value = false
@@ -395,7 +351,6 @@ watch(
       borradorDescripcion.value = props.nombreArticulo || ''
       borradorUbicacion.value = normalizarUbicacionEtiqueta(props.etiqueta?.ubicacion)
       lineasDescripcionEdicion.value = []
-      lineasDescripcionEdicionConEstilos.value = []
       descripcionModificada.value = false
       borradorTamanoDescripcionPt.value = null
       tamanoDescripcionModificado.value = false
@@ -559,9 +514,7 @@ onBeforeUnmount(() => {
 }
 .textarea-descripcion {
   position: absolute;
-  left: 0;
   margin: 0;
-  width: 100%;
   text-align: center;
   text-transform: uppercase;
   font-weight: 800;
