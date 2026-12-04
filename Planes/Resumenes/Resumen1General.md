@@ -18,7 +18,7 @@ La aplicación se divide en 8 módulos principales:
 
 El Inicio usa tarjetas reutilizables y adaptables para celular y navegador. Incluye acceso directo a Tutoriales y configuración personal.
 
-En móvil, los campos de Ubicaciones, Consulta, Listados, Stock y Etiquetas se acomodan junto al encabezado al abrir el teclado; Preparadores conserva su enfoque propio.
+En móvil, los campos de Ubicaciones, Consulta, Listados, Stock y Etiquetas se acomodan junto al encabezado al abrir el teclado; Preparadores conserva su enfoque propio. En Consulta, los formularios abiertos se desplazan para quedar visibles. Etiquetas admite descripciones sin código y ajusta textos largos en la vista previa y el PDF.
 
 ---
 

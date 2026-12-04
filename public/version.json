@@ -1,23 +1,22 @@
 {
-  "versionDisponible": "4.2.52",
+  "versionDisponible": "4.2.53",
   "urlPlayStore": "https://play.google.com/store/apps/details?id=bitacora.v2",
   "mostrarActualizacion": true,
   "cambios": {
     "es-AR": [
       {
-        "apartado": "Ubicaciones",
+        "apartado": "Etiquetas",
         "novedades": [
-          "Buscá una ubicación para ver sus artículos y el stock disponible en el Excel.",
-          "Si no hay resultados, consultá las sugerencias de otros pisos y enviá los artículos encontrados a Stock o Etiquetas.",
-          "Ahora podés distinguir la ubicación vigente de la ubicación original del Excel."
+          "Creá etiquetas solo con una descripción, sin necesidad de ingresar un código.",
+          "Las descripciones largas se ajustan mejor en la vista previa y al imprimir.",
+          "Las etiquetas sin ubicación dejan ese espacio en blanco.",
+          "La barra de medidas permanece visible mientras te desplazás."
         ]
       },
       {
-        "apartado": "Escaneo y mejoras",
+        "apartado": "Consulta de ubicación",
         "novedades": [
-          "Escaneá varios artículos seguidos en Ubicaciones y Listados, y revisá la lista antes de agregarlos.",
-          "Podés consultar y registrar artículos que todavía no figuran en la base de datos.",
-          "La información del Excel se adapta mejor a pantallas pequeñas y los tutoriales están actualizados."
+          "Al abrir las opciones de ubicación, listados o etiquetas, la pantalla se desplaza suavemente para mostrar su contenido."
         ]
       }
     ]
