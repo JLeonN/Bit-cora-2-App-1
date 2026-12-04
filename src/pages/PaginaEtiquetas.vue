@@ -840,7 +840,7 @@ watch(
 }
 .contenedor-pestanas-etiquetas {
   position: sticky;
-  z-index: 10;
+  z-index: 110;
   padding: 1rem 1.5rem 1.5rem;
   margin-bottom: 1.5rem;
   background-color: var(--color-superficie);
