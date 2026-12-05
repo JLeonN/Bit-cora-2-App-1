@@ -22,7 +22,7 @@ test('página horizontal de 50 × 25 mm con margen interior inicial de 3 mm', ()
 
 test('solo dibuja cuatro renglones y conserva la descripción original', () => {
   const descripcion = 'Uno  dos\n\nTres\nCuatro\nCinco'
-  const etiqueta = { descripcion }
+  const etiqueta = { codigo: 'A123', descripcion }
   const layout = calcularLayoutEtiqueta5x2p5({ etiqueta, configuracion })
   assert.deepEqual(layout.descripcion.lineas.map((linea) => linea.texto), ['UNO  DOS', '', 'TRES', 'CUATRO'])
   assert.equal(etiqueta.descripcion, descripcion)
@@ -33,7 +33,11 @@ test('ajusta letra automáticamente por ancho y cantidad de renglones', () => {
   const cuatroLineas = calcularLayoutEtiqueta5x2p5({ etiqueta: { descripcion: 'ALARMA\nALARMA\nALARMA\nALARMA' }, configuracion })
   const muyLarga = calcularLayoutEtiqueta5x2p5({ etiqueta: { codigo: 'A'.repeat(100), descripcion: 'A'.repeat(120) }, configuracion })
   assert.ok(unaLinea.descripcion.tamanoPt > cuatroLineas.descripcion.tamanoPt)
-  assert.equal(muyLarga.descripcion.tamanoPt, 4)
+  assert.ok(muyLarga.descripcion.tamanoPt < 4)
+  const pdf = new jsPDF({ unit: 'mm' })
+  pdf.setFont('helvetica', 'bold')
+  pdf.setFontSize(muyLarga.descripcion.lineas[0].tamanoPt)
+  assert.ok(pdf.getTextWidth(muyLarga.descripcion.lineas[0].texto) <= 44)
   assert.ok(muyLarga.codigo.tamanoPt < 4)
 })
 
@@ -52,16 +56,31 @@ test('una descripción corta no se divide en líneas inesperadas en el PDF', () 
   const layout = calcularLayoutEtiqueta5x2p5({ etiqueta: { descripcion }, configuracion })
   const pdf = new jsPDF({ unit: 'mm' })
   pdf.setFont('helvetica', 'bold')
-  pdf.setFontSize(layout.descripcion.tamanoPt)
+  pdf.setFontSize(layout.descripcion.lineas[0].tamanoPt)
   assert.equal(layout.descripcion.lineas.length, 1)
-  assert.ok(pdf.getTextWidth(descripcion) < 44)
+  assert.ok(pdf.getTextWidth(descripcion) <= 44)
 })
 
 test('tamaño manual y Auto quedan independientes', () => {
-  const manual = calcularLayoutEtiqueta5x2p5({ etiqueta: { descripcion: 'ALARMA', tamanoDescripcionPt: 32 }, configuracion })
-  const automatico = calcularLayoutEtiqueta5x2p5({ etiqueta: { descripcion: 'ALARMA', tamanoDescripcionPt: null }, configuracion })
+  const manual = calcularLayoutEtiqueta5x2p5({ etiqueta: { codigo: 'A123', descripcion: 'ALARMA', tamanoDescripcionPt: 32 }, configuracion })
+  const automatico = calcularLayoutEtiqueta5x2p5({ etiqueta: { codigo: 'A123', descripcion: 'ALARMA', tamanoDescripcionPt: null }, configuracion })
   assert.equal(manual.descripcion.tamanoPt, 32)
   assert.ok(automatico.descripcion.tamanoPt < 32)
   assert.equal(calcularLayoutEtiqueta5x2p5({ etiqueta: { tamanoDescripcionPt: 50 }, configuracion }).descripcion.tamanoPt, 40)
   assert.equal(calcularLayoutEtiqueta5x2p5({ etiqueta: { tamanoDescripcionPt: 1 }, configuracion }).descripcion.tamanoPt, 2)
+})
+
+test('sin código conserva los saltos y escala los renglones con el tamaño manual', () => {
+  const descripcion = 'PRUEBA\nTEXTO EN VARIAS LINEAS\nUNO\nDOS\nTRES'
+  const automatico = calcularLayoutEtiqueta5x2p5({ etiqueta: { descripcion }, configuracion })
+  const manual = calcularLayoutEtiqueta5x2p5({ etiqueta: { descripcion, tamanoDescripcionPt: 20 }, configuracion })
+  const pdf = new jsPDF({ unit: 'mm' })
+  pdf.setFont('helvetica', 'bold')
+  assert.deepEqual(automatico.descripcion.lineas.map((linea) => linea.texto), descripcion.split('\n'))
+  assert.equal(manual.descripcion.tamanoPt, 20)
+  for (const linea of automatico.descripcion.lineas) {
+    pdf.setFontSize(linea.tamanoPt)
+    assert.ok(pdf.getTextWidth(linea.texto) <= 44)
+  }
+  assert.ok(manual.descripcion.lineas[1].tamanoPt > automatico.descripcion.lineas[1].tamanoPt)
 })

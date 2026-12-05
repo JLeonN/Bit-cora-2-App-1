@@ -36,14 +36,18 @@ test('el código largo cabe en una línea del PDF', () => {
 
 test('muestra como máximo cuatro renglones sin alterar el texto original', () => {
   const descripcion = 'Uno  dos\n\nTres\nCuatro\nCinco\nSeis\nSiete\nOcho\nNueve'
-  const layout = calcularLayoutEtiquetaChica({ etiqueta: { descripcion }, configuracion })
+  const layout = calcularLayoutEtiquetaChica({ etiqueta: { codigo: 'A123', descripcion }, configuracion })
   assert.deepEqual(layout.descripcion.lineas.map((linea) => linea.texto), ['UNO  DOS', '', 'TRES', 'CUATRO'])
   assert.equal(descripcion, 'Uno  dos\n\nTres\nCuatro\nCinco\nSeis\nSiete\nOcho\nNueve')
 })
 
-test('reduce la letra chica hasta 4 pt ante una línea muy larga', () => {
-  const layout = calcularLayoutEtiquetaChica({ etiqueta: { descripcion: 'A'.repeat(120) }, configuracion })
-  assert.equal(layout.descripcion.tamanoPt, 4)
+test('ajusta una línea muy larga para que entre en el PDF', () => {
+  const layout = calcularLayoutEtiquetaChica({ etiqueta: { codigo: 'A123', descripcion: 'A'.repeat(120) }, configuracion })
+  const pdf = new jsPDF({ unit: 'mm' })
+  pdf.setFont('helvetica', 'bold')
+  pdf.setFontSize(layout.descripcion.lineas[0].tamanoPt)
+  assert.ok(layout.descripcion.tamanoPt < 4)
+  assert.ok(pdf.getTextWidth(layout.descripcion.lineas[0].texto) <= 64)
 })
 
 test('agranda automáticamente el texto corto y reajusta al agregar renglones', () => {
@@ -55,9 +59,21 @@ test('agranda automáticamente el texto corto y reajusta al agregar renglones', 
 })
 
 test('respeta el tamaño manual aunque exceda el espacio automático', () => {
-  const layout = calcularLayoutEtiquetaChica({ etiqueta: { descripcion: 'ALARMA NEXT 450', tamanoDescripcionPt: 32 }, configuracion })
+  const layout = calcularLayoutEtiquetaChica({ etiqueta: { codigo: 'A123', descripcion: 'ALARMA NEXT 450', tamanoDescripcionPt: 32 }, configuracion })
   assert.equal(layout.descripcion.tamanoPt, 32)
   assert.equal(layout.descripcion.lineas[0].tamanoPt, 32)
+})
+
+test('sin código conserva los saltos y ajusta cada renglón al ancho del PDF', () => {
+  const descripcion = 'PRUEBA\nTEXTO LARGO PARA LA ETIQUETA\nUNO\nDOS\nTRES'
+  const layout = calcularLayoutEtiquetaChica({ etiqueta: { descripcion }, configuracion })
+  const pdf = new jsPDF({ unit: 'mm' })
+  pdf.setFont('helvetica', 'bold')
+  assert.deepEqual(layout.descripcion.lineas.map((linea) => linea.texto), descripcion.split('\n'))
+  for (const linea of layout.descripcion.lineas) {
+    pdf.setFontSize(linea.tamanoPt)
+    assert.ok(pdf.getTextWidth(linea.texto) <= 64)
+  }
 })
 
 test('reutiliza el lienzo de medición al calcular varias etiquetas chicas', () => {
