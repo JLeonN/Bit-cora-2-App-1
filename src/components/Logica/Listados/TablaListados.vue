@@ -52,6 +52,7 @@
             inputmode="numeric"
             :class="{ 'campo-invalido': !esStockValido(borradores[articulo.idFila].stockListado) }"
             :aria-label="`Stock de ${articulo.codigo}`"
+            @focus="$event.target.select()"
             @blur="confirmarStock(articulo)"
             @keyup.enter="$event.target.blur()"
           />
@@ -67,6 +68,7 @@
             type="text"
             :aria-label="`Ubicación de ${articulo.codigo}`"
             @input="normalizarBorradorUbicacion(articulo.idFila)"
+            @focus="$event.target.select()"
             @blur="confirmarUbicacion(articulo)"
             @keyup.enter="$event.target.blur()"
           />
@@ -120,6 +122,7 @@
                   'campo-invalido': !esStockValido(borradores[articulo.idFila].stockListado),
                 }"
                 :aria-label="`Stock de ${articulo.codigo}`"
+                @focus="$event.target.select()"
                 @blur="confirmarStock(articulo)"
                 @keyup.enter="$event.target.blur()"
               />
@@ -131,6 +134,7 @@
                 type="text"
                 :aria-label="`Ubicación de ${articulo.codigo}`"
                 @input="normalizarBorradorUbicacion(articulo.idFila)"
+                @focus="$event.target.select()"
                 @blur="confirmarUbicacion(articulo)"
                 @keyup.enter="$event.target.blur()"
               />
