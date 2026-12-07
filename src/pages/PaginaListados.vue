@@ -151,6 +151,7 @@
         :mostrar-stock="listadoActivo.configuracion.mostrarStock"
         :mostrar-ubicacion="listadoActivo.configuracion.mostrarUbicacion"
         :codigos-duplicados="codigosDuplicados"
+        :codigos-inexistentes="codigosInexistentes"
         @editar-stock="guardarCambioStock"
         @editar-ubicacion="guardarCambioUbicacion"
         @eliminar="eliminarArticulo"
@@ -373,6 +374,13 @@ const ocupado = computed(
 const codigosListadoActivo = computed(() =>
   (listadoActivo.value?.articulos || []).map((articulo) => articulo.codigo),
 )
+const codigosInexistentes = computed(() => {
+  if (!baseDatosCargada.value) return new Set()
+  const codigosMaestro = new Set(obtenerArticulosCargados().map((articulo) => normalizarCodigoBusqueda(articulo.codigo)))
+  return new Set((listadoActivo.value?.articulos || [])
+    .map((articulo) => normalizarCodigoBusqueda(articulo.codigo))
+    .filter((codigo) => !codigosMaestro.has(codigo)))
+})
 const articulosOrdenados = computed(() =>
   ordenarColeccion(listadoActivo.value?.articulos || [], listadoActivo.value?.orden, {
     obtenerFecha: (articulo) => articulo.fechaIngreso,
@@ -512,8 +520,27 @@ async function cargarListados() {
   listados.value = await obtenerListados()
   let activo = await obtenerListadoActivo()
   if (!activo) activo = listados.value[0] || (await crearListado())
+  activo = await completarArticulosInexistentes(activo)
   reemplazarListadoLocal(activo)
   await guardarListadoActivo(activo.id)
+}
+
+async function completarArticulosInexistentes(listado) {
+  if (!baseDatosCargada.value || !listado) return listado
+  const articulosMaestro = new Map(obtenerArticulosCargados().map((articulo) => [normalizarCodigoBusqueda(articulo.codigo), articulo]))
+  let actualizado = false
+  for (const fila of listado.articulos) {
+    if (fila.descripcion !== 'Artículo inexistente') continue
+    const articulo = articulosMaestro.get(normalizarCodigoBusqueda(fila.codigo))
+    if (!articulo) continue
+    fila.descripcion = String(articulo.nombre || '').trim()
+    fila.stockOriginal = articulo.stock ?? ''
+    fila.ubicacionOriginal = String(articulo.ubicacionAntigua || '').trim().toUpperCase()
+    if (String(fila.stockListado ?? '').trim() === '') fila.stockListado = fila.stockOriginal
+    if (String(fila.ubicacionListado ?? '').trim() === '') fila.ubicacionListado = fila.ubicacionOriginal
+    actualizado = true
+  }
+  return actualizado ? await guardarListado(listado) : listado
 }
 
 async function cargarDatosLocales() {
@@ -559,7 +586,7 @@ function abrirListado(id) {
     const listado = await obtenerListado(id)
     if (!listado) throw new Error('No se encontró el listado')
     await guardarListadoActivo(id)
-    reemplazarListadoLocal(listado)
+    reemplazarListadoLocal(await completarArticulosInexistentes(listado))
   })
 }
 
@@ -914,10 +941,9 @@ function crearFilaListado(articulo, fechaMinima = 0, fechaMayorPrecalculada = nu
   const ubicacionOriginal = String(articulo.ubicacionAntigua || '')
     .trim()
     .toUpperCase()
-  const { stockListado, ubicacionListado } = resolverDatosArticulo(
-    articulo,
-    datosLocalesArticulos.value,
-  )
+  const { stockListado, ubicacionListado } = articulo.inexistente
+    ? { stockListado: '', ubicacionListado: '' }
+    : resolverDatosArticulo(articulo, datosLocalesArticulos.value)
   return {
     idFila: crypto.randomUUID(),
     codigo,

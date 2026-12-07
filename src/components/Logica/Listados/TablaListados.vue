@@ -27,6 +27,7 @@
         class="fila-listado"
         :class="{
           'fila-listado-duplicada': codigosDuplicados.has(articulo.codigo),
+          'fila-listado-inexistente': codigosInexistentes.has(articulo.codigo) && !codigosDuplicados.has(articulo.codigo),
         }"
         role="row"
       >
@@ -104,6 +105,7 @@
         :codigo="articulo.codigo"
         :class="{
           'tarjeta-listado-duplicada': codigosDuplicados.has(articulo.codigo),
+          'tarjeta-listado-inexistente': codigosInexistentes.has(articulo.codigo) && !codigosDuplicados.has(articulo.codigo),
         }"
       >
         <template v-if="mostrarStock || mostrarUbicacion" #contenido>
@@ -177,6 +179,7 @@ const props = defineProps({
   mostrarStock: { type: Boolean, required: true },
   mostrarUbicacion: { type: Boolean, required: true },
   codigosDuplicados: { type: Set, default: () => new Set() },
+  codigosInexistentes: { type: Set, default: () => new Set() },
 })
 const emit = defineEmits(['editar-stock', 'editar-ubicacion', 'eliminar', 'enviar-etiqueta'])
 const borradores = reactive({})
@@ -327,6 +330,9 @@ function confirmarUbicacion(articulo) {
   border: 0;
   cursor: pointer;
 }
+.fila-listado-inexistente {
+  background: color-mix(in oklab, var(--color-carga) 10%, transparent);
+}
 .fila-listado-duplicada {
   background: color-mix(in oklab, var(--color-error) 10%, transparent);
 }
@@ -371,6 +377,10 @@ function confirmarUbicacion(articulo) {
 }
 .boton-eliminar-tarjeta {
   color: var(--color-error);
+}
+.tarjeta-listado-inexistente {
+  background: color-mix(in oklab, var(--color-carga) 10%, var(--color-fondo));
+  border-color: var(--color-carga);
 }
 .tarjeta-listado-duplicada {
   background: color-mix(in oklab, var(--color-error) 10%, var(--color-fondo));

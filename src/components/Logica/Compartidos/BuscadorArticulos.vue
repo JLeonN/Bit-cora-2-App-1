@@ -15,7 +15,10 @@
           </div>
         </div>
       </div>
-      <div v-else-if="busqueda.length >= caracteresMinimos && baseDatosCargada" class="sin-resultados-mejorado"><IconSearch :size="16" /> Artículo inexistente</div>
+      <div v-else-if="busqueda.length >= caracteresMinimos && baseDatosCargada">
+        <div class="sin-resultados-mejorado"><IconSearch :size="16" /> Artículo inexistente</div>
+        <button v-if="permitirAgregarInexistente && busqueda.trim()" type="button" class="agregar-inexistente" @mousedown.prevent @click="seleccionarArticulo({ codigo: busqueda.trim(), nombre: 'Artículo inexistente', inexistente: true })">→ Agregar este código de todos modos</button>
+      </div>
       <div v-else-if="!baseDatosCargada" class="sin-base-datos-mejorada"><IconDatabaseX :size="20" /> Selecciona un archivo Excel primero</div>
     </div>
   </div>
@@ -30,6 +33,7 @@ import { buscarArticulos } from './ServicioBusquedaArticulos.js'
 const props = defineProps({
   busqueda: { type: String, default: '' },
   contextoBusqueda: { type: String, default: '' },
+  permitirAgregarInexistente: { type: Boolean, default: false },
 })
 const emit = defineEmits(['articulo-seleccionado', 'estado-busqueda'])
 const articulosDisponibles = shallowRef([])
@@ -106,4 +110,6 @@ defineExpose({
 
 <style scoped>
 .contenedor-buscador{position:relative;z-index:100}.tarjeta-resultados-mejorada{position:absolute;top:8px;left:0;right:0;background:var(--color-superficie);border:1px solid var(--color-borde);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.4);z-index:101;overflow:hidden}.titulo-tarjeta-mejorado{background:var(--color-primario-oscuro);color:var(--color-texto-principal);padding:12px 16px;font-weight:600;font-size:.9rem;text-align:center;border-bottom:1px solid var(--color-borde)}.titulo-sin-base-mejorado,.sin-base-datos-mejorada,.sin-resultados-mejorado{display:flex;align-items:center;justify-content:center;gap:8px}.titulo-sin-base-mejorado,.sin-base-datos-mejorada{color:var(--color-error)}.lista-resultados-mejorada{max-height:280px;overflow-y:auto}.item-resultado-mejorado{padding:14px 16px;cursor:pointer;border-bottom:1px solid var(--color-borde)}.item-resultado-mejorado:hover{background:var(--color-fondo)}.nombre-resultado-mejorado{font-size:.85rem;color:var(--color-texto-secundario);line-height:1.4;margin-bottom:6px}.codigo-resultado-mejorado{font-size:.95rem;color:var(--color-primario-claro);font-weight:600}.sin-resultados-mejorado,.sin-base-datos-mejorada{padding:20px 16px;text-align:center}.sin-resultados-mejorado{color:var(--color-texto-secundario)}
+.agregar-inexistente{display:block;width:100%;padding:12px 16px;border:0;border-top:1px solid var(--color-borde);background:var(--color-superficie);color:var(--color-primario-claro);cursor:pointer;font:inherit;text-align:center}
+.agregar-inexistente:hover{background:var(--color-fondo)}
 </style>

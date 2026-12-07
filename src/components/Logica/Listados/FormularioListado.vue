@@ -81,6 +81,7 @@
                 v-if="modoBusqueda === 'manual' && mostrarBuscador && busquedaArticulo.length >= 3"
                 :busqueda="busquedaArticulo"
                 :contexto-busqueda="contextoBusqueda"
+                :permitir-agregar-inexistente="true"
                 @articulo-seleccionado="seleccionarArticulo"
                 @estado-busqueda="manejarEstadoBuscador"
               />
@@ -379,7 +380,7 @@ function procesarEscaneo(codigos) {
   const articulos = codigos.map((codigo) => obtenerArticuloExacto({
     articulos: obtenerArticulosCargados(),
     busqueda: codigo,
-  }) || { codigo, nombre: 'Artículo inexistente' })
+  }) || { codigo, nombre: 'Artículo inexistente', inexistente: true })
   if (!articulos.length) return
   emit('agregar-coincidencias', {
     articulos,
