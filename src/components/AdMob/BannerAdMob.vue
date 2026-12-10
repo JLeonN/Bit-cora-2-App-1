@@ -12,6 +12,7 @@ import {
   BannerAdPluginEvents,
 } from '@capacitor-community/admob'
 import { tieneAccesoVIP } from '../BaseDeDatos/usoAlmacenamientoVIP'
+import { prepararConsentimientoPublicidad } from './ConsentimientoPublicidad.js'
 import {
   esModoPruebaPublicidad,
   DISPOSITIVOS_PRUEBA_ADMOB,
@@ -20,6 +21,7 @@ import {
 
 const bannerInicializado = ref(false)
 let escuchaTamanoBanner = null
+let componenteDesmontado = false
 const ALTURA_MAXIMA_BANNER_CSS = 120
 const ALTURA_RESERVA_TELEFONO = 50
 const ALTURA_RESERVA_TABLET = 90
@@ -45,10 +47,13 @@ onMounted(async () => {
     return
   }
 
-  console.log('[AdMob] Usuario estándar - Mostrando banner')
-  emitirBannerVisible(obtenerAlturaReservaBanner())
-
   try {
+    const puedeMostrarAnuncios = await prepararConsentimientoPublicidad()
+    if (!puedeMostrarAnuncios || componenteDesmontado) {
+      emitirBannerOculto()
+      return
+    }
+    emitirBannerVisible(obtenerAlturaReservaBanner())
     await inicializarAdMob()
   } catch (error) {
     console.error('[AdMob] Error al inicializar:', error)
@@ -57,6 +62,7 @@ onMounted(async () => {
 })
 
 onUnmounted(async () => {
+  componenteDesmontado = true
   if (escuchaTamanoBanner) {
     try {
       await escuchaTamanoBanner.remove()

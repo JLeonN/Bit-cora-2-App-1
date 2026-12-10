@@ -48,13 +48,23 @@
       >
         <SeccionTutoriales />
       </TarjetaSeccion>
-      <TarjetaSeccion titulo="Información legal" :icono="IconBook">
-        <p>
-          <a href="https://jleonn.github.io/Bit-cora-2-App-1/PoliticaPrivacidad.html" target="_blank" rel="noopener noreferrer">Política de privacidad</a>
-        </p>
-        <p>
-          <a href="https://jleonn.github.io/Bit-cora-2-App-1/TerminosCondiciones.html" target="_blank" rel="noopener noreferrer">Términos y condiciones</a>
-        </p>
+      <TarjetaSeccion titulo="Información" :icono="IconInfoCircle">
+        <div class="enlaces-informacion">
+          <a class="enlace-informacion" href="https://jleonn.github.io/Bit-cora-2-App-1/PoliticaPrivacidad.html" target="_blank" rel="noopener noreferrer">
+            <IconShieldLock class="icono-informacion" :stroke="1.8" />
+            <span><strong>Política de privacidad</strong><small>Conocé cómo se tratan tus datos</small></span>
+            <IconExternalLink class="icono-enlace" :stroke="1.8" />
+          </a>
+          <a class="enlace-informacion" href="https://jleonn.github.io/Bit-cora-2-App-1/TerminosCondiciones.html" target="_blank" rel="noopener noreferrer">
+            <IconFileText class="icono-informacion" :stroke="1.8" />
+            <span><strong>Términos y condiciones</strong><small>Consultá las condiciones de uso</small></span>
+            <IconExternalLink class="icono-enlace" :stroke="1.8" />
+          </a>
+          <button v-if="opcionesPrivacidadRequeridas" class="enlace-informacion boton-informacion" type="button" @click="mostrarOpcionesPrivacidad">
+            <IconShieldLock class="icono-informacion" :stroke="1.8" />
+            <span><strong>Opciones de privacidad</strong><small>Administrá tu consentimiento para anuncios</small></span>
+          </button>
+        </div>
       </TarjetaSeccion>
     </div>
   </div>
@@ -63,7 +73,7 @@
 <script setup>
 import { getCurrentInstance, computed, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { IconBook, IconDatabase, IconUser } from '@tabler/icons-vue'
+import { IconBook, IconDatabase, IconExternalLink, IconFileText, IconInfoCircle, IconShieldLock, IconUser } from '@tabler/icons-vue'
 // import { IconBrain } from '@tabler/icons-vue'
 import TarjetaSeccion from '../components/Configuracion/Tutoriales/TarjetaSeccion.vue'
 import SelectorExcel from '../components/Logica/Ubicaciones/SelectorExcel.vue'
@@ -71,6 +81,17 @@ import ConfiguracionUsuario from '../components/Configuracion/ConfiguracionUsuar
 // import GestionMemoriasCapitanaBita from '../components/Configuracion/GestionMemoriasCapitanaBita.vue'
 import SeccionTutoriales from '../components/Configuracion/Tutoriales/SeccionTutoriales.vue'
 import { inicializarBaseDatos, obtenerEstadoCarga } from '../components/BaseDeDatos/LectorExcel.js'
+import { abrirOpcionesPrivacidad, opcionesPrivacidadRequeridas } from '../components/AdMob/ConsentimientoPublicidad.js'
+import { Notify } from 'quasar'
+
+async function mostrarOpcionesPrivacidad() {
+  try {
+    await abrirOpcionesPrivacidad()
+  } catch (error) {
+    console.error('[AdMob] No se pudieron abrir las opciones de privacidad:', error)
+    Notify.create({ type: 'negative', message: 'No se pudieron abrir las opciones de privacidad. Intentá nuevamente.' })
+  }
+}
 
 const instance = getCurrentInstance()
 const route = useRoute()
@@ -172,6 +193,51 @@ configurarBarraBotones()
 }
 .texto-explicacion-base {
   margin: 0 0 1rem;
+  color: var(--color-texto-secundario);
+}
+.enlaces-informacion {
+  display: grid;
+  gap: 10px;
+}
+.enlace-informacion {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px;
+  border: 1px solid var(--color-borde);
+  border-radius: 10px;
+  background: var(--color-fondo);
+  color: var(--color-texto-principal);
+  text-decoration: none;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+.enlace-informacion:hover,
+.enlace-informacion:focus-visible {
+  border-color: var(--color-primario);
+  background: var(--color-superficie);
+}
+.enlace-informacion span {
+  display: grid;
+  flex: 1;
+  gap: 3px;
+}
+.boton-informacion {
+  width: 100%;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.enlace-informacion small {
+  color: var(--color-texto-secundario);
+  font-size: 0.8rem;
+}
+.icono-informacion {
+  flex-shrink: 0;
+  color: var(--color-primario);
+}
+.icono-enlace {
+  flex-shrink: 0;
+  width: 18px;
   color: var(--color-texto-secundario);
 }
 /* Responsive */
