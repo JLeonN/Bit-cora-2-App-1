@@ -48,6 +48,14 @@
       >
         <SeccionTutoriales />
       </TarjetaSeccion>
+      <TarjetaSeccion titulo="Información legal" :icono="IconBook">
+        <p>
+          <a href="https://jleonn.github.io/Bit-cora-2-App-1/PoliticaPrivacidad.html" target="_blank" rel="noopener noreferrer">Política de privacidad</a>
+        </p>
+        <p>
+          <a href="https://jleonn.github.io/Bit-cora-2-App-1/TerminosCondiciones.html" target="_blank" rel="noopener noreferrer">Términos y condiciones</a>
+        </p>
+      </TarjetaSeccion>
     </div>
   </div>
 </template>
