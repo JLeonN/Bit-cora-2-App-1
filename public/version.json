@@ -1,22 +1,21 @@
 {
-  "versionDisponible": "4.2.53",
+  "versionDisponible": "4.2.54",
   "urlPlayStore": "https://play.google.com/store/apps/details?id=bitacora.v2",
   "mostrarActualizacion": true,
   "cambios": {
     "es-AR": [
       {
-        "apartado": "Etiquetas",
+        "apartado": "Listados",
         "novedades": [
-          "Creá etiquetas solo con una descripción, sin necesidad de ingresar un código.",
-          "Las descripciones largas se ajustan mejor en la vista previa y al imprimir.",
-          "Las etiquetas sin ubicación dejan ese espacio en blanco.",
-          "La barra de medidas permanece visible mientras te desplazás."
+          "Agregá artículos aunque su código todavía no figure en el Excel.",
+          "Editá más fácilmente el stock y la ubicación de cada artículo."
         ]
       },
       {
-        "apartado": "Consulta de ubicación",
+        "apartado": "Información y privacidad",
         "novedades": [
-          "Al abrir las opciones de ubicación, listados o etiquetas, la pantalla se desplaza suavemente para mostrar su contenido."
+          "Consultá la política de privacidad y los términos desde Configuración.",
+          "Administrá tus opciones de privacidad para anuncios cuando corresponda."
         ]
       }
     ]

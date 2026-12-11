@@ -468,3 +468,8 @@ src/
 - Se conserva la ubicación vigente y se muestra la ubicación original del Excel.
 - Ubicaciones y Listados permiten escanear varios artículos y revisar la lista antes de agregarlos.
 - Release vigente actualizada: 4.2.52.
+
+### Actualización de release 4.2.54
+
+- Listados permite agregar códigos ausentes del Excel y facilita la edición de stock y ubicación.
+- Configuración reúne la política de privacidad, los términos y las opciones de privacidad de anuncios cuando corresponden.

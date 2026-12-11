@@ -19,6 +19,7 @@ Este archivo conserva decisiones y aprendizajes útiles para trabajos futuros en
 
 ## Decisiones y aprendizajes
 
+- 2026-12-10: Ante el aviso de API 36, comprobar en Play Console el SDK objetivo del AAB de producción y los segmentos de prueba. En Bitácora, el AAB 68 ya declaraba API 36 y el segmento interno antiguo (versión 1) se pausó; más tarde Google notificó que se solucionó el incumplimiento. No se confirmó que la pausa fuera la causa. Aplicar el diagnóstico a cada app antes de decidir cambios o publicar.
 - 2026-11-28: Ubicaciones conserva eventos fechados en `UsoHistorialUbicaciones.js`, separados de la lista de trabajo. El Excel guarda la fecha de carga y el índice de eventos existentes al cargarlo; ese índice establece la prioridad aunque cambie el reloj. Consultas y consumidores deben usar la base original y los eventos posteriores, sin inventar fechas para registros legados.
 
 - 2026-12-10: En el POCO de pruebas, la depuración USB permite usar `adb input tap` directamente: se comprobó al abrir el menú y la sección Información de Bitácora. No se necesita el script `uinput` anterior. En Preparadores, el CSS scoped del modal padre puede prevalecer sobre el fondo de cámara teletransportado; respetar la altura del banner también en esa ruta.
