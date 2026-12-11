@@ -105,12 +105,12 @@
       </div>
     </div>
 
-    <!-- Ayuda inicial -->
-    <div class="ayuda-inicial" v-if="estadoCarga === 'no-cargado' && !estaCargando">
+    <!-- Formato del archivo maestro -->
+    <div class="ayuda-inicial" v-if="(estadoCarga === 'no-cargado' || estadoCarga === 'cargado') && !estaCargando">
       <div class="contenido-ayuda">
         <IconInfoCircle :size="20" />
         <div class="texto-ayuda">
-          <h4>Selecciona tu archivo Excel</h4>
+          <h4>{{ estadoCarga === 'cargado' ? 'Formato del Excel maestro' : 'Selecciona tu archivo Excel' }}</h4>
           <p>Busca y selecciona el archivo con estructura exacta de columnas.</p>
           <ul class="lista-formatos">
             <li>Formatos soportados: .xlsx, .xls</li>

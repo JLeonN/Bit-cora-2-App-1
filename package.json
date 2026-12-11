@@ -16,7 +16,7 @@
         "test": "node --test Pruebas/CapitanaBita/ResolverSolicitudesImagenCapitanaBita.test.js Pruebas/Compartidos/ServicioBusquedaArticulos.test.js Pruebas/Listados/ServicioWhatsAppListados.test.js Pruebas/Ubicaciones/*.test.js",
         "androidReleaseConSimbolos": "npm run build && npx cap sync android && cd android && gradlew.bat :app:bundleRelease && cd .. && node Scripts/EmpaquetarSimbolosNativos.js",
         "cel": "npm run androidReleaseConSimbolos && npx cap open android",
-        "postinstall": "quasar prepare",
+        "postinstall": "node Scripts/AjustarBannerAdMob.js && quasar prepare",
         "cap:sync": "npx cap sync",
         "cap:android": "npx cap open android"
     },
