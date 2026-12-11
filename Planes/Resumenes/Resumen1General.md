@@ -41,6 +41,7 @@ En móvil, los campos de Ubicaciones, Consulta, Listados, Stock y Etiquetas se a
 **Sistema completo de configuración personalizada del usuario con tutoriales integrados.**
 
 - **PaginaConfiguracion.vue**: Página principal con secciones colapsables
+- **Excel maestro**: La guía de columnas permanece visible después de cargar el archivo.
 - **ConfiguracionUsuario.vue**: Formulario para gestionar nombre de usuario con guía integrada
 - **TarjetaSeccion.vue**: Componente reutilizable para secciones colapsables
 - **SeccionTutoriales.vue**: Acordeones con tutoriales de Preparadores, Ubicaciones, Consulta De Ubicación, Listados, Stock, Etiquetas y Contador de pasos

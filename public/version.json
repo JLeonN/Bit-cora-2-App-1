@@ -1,21 +1,14 @@
 {
-  "versionDisponible": "4.2.54",
+  "versionDisponible": "4.2.55",
   "urlPlayStore": "https://play.google.com/store/apps/details?id=bitacora.v2",
   "mostrarActualizacion": true,
   "cambios": {
     "es-AR": [
       {
-        "apartado": "Listados",
+        "apartado": "Actualizaciones",
         "novedades": [
-          "Agregá artículos aunque su código todavía no figure en el Excel.",
-          "Editá más fácilmente el stock y la ubicación de cada artículo."
-        ]
-      },
-      {
-        "apartado": "Información y privacidad",
-        "novedades": [
-          "Consultá la política de privacidad y los términos desde Configuración.",
-          "Administrá tus opciones de privacidad para anuncios cuando corresponda."
+          "Se ajustó la ubicación del anuncio en la parte inferior de la pantalla.",
+          "Consultá el formato del Excel maestro incluso después de cargar la base de datos."
         ]
       }
     ]
