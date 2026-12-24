@@ -164,7 +164,7 @@
                 <IconTrash :size="16" />
               </button>
             </div>
-            <button type="submit" class="boton-guardar-ubicacion" @pointerdown.prevent>Guardar ubicación</button>
+            <button type="submit" class="boton-guardar-ubicacion">Guardar ubicación</button>
           </form>
         </transition>
 
