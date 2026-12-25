@@ -137,6 +137,7 @@ function incorporarArticuloEscaneado(codigo, ubicacionActual, encontrado) {
 function resolverEleccionPendiente(articulo) {
   const pendiente = eleccionPendiente.value
   if (!pendiente) return
+  codigoEnEsperaDeRetiro = pendiente.codigoLeido
   eleccionPendiente.value = null
   if (props.escaneoUnico) {
     emitido = true

@@ -6,6 +6,7 @@ import {
   obtenerArticuloExacto,
   resolverBusquedaArticuloConPrefijo,
 } from '../../src/components/Logica/Compartidos/ServicioBusquedaArticulos.js'
+import { obtenerCoincidenciasExactasConPrefijo, obtenerArticuloPorCodigoEscaneado } from '../../src/components/Logica/Compartidos/CodigoEscaner.js'
 
 const articulos = [
   { codigo: 'MAX-100', nombre: 'TABLERO MAX DELANTERO' },
@@ -99,10 +100,97 @@ test('la resolución del prefijo solo considera códigos completos y únicos', (
     resolverBusquedaArticuloConPrefijo({ articulos, busqueda: 'P02SOLO' }).opciones.map(({ codigo }) => codigo),
     ['P02SOLO'],
   )
+  assert.deepEqual(
+    resolverBusquedaArticuloConPrefijo({ articulos: [{ codigo: '123456', nombre: 'SOLO CORTO' }], busqueda: 'P06123456' })
+      .opciones.map(({ codigo }) => codigo),
+    ['123456'],
+  )
+  assert.deepEqual(resolverBusquedaArticuloConPrefijo({ articulos, busqueda: 'P06SINCOINCIDENCIA' }).opciones, [])
   assert.deepEqual(resolverBusquedaArticuloConPrefijo({ articulos, busqueda: 'P07X' }).opciones, [])
   assert.deepEqual(resolverBusquedaArticuloConPrefijo({ articulos, busqueda: '12P06123456' }).opciones, [])
   assert.deepEqual(resolverBusquedaArticuloConPrefijo({ articulos, busqueda: 'P01' }).opciones, [])
   assert.equal(buscarArticulos({ articulos, busqueda: 'P06123456' })[0].articulo.codigo, 'P06123456')
+})
+
+test('la resolución normaliza entrada y no filtra códigos exactos por contexto ni por límite', () => {
+  const completo = { codigo: 'P06123456', nombre: 'COMPLETO' }
+  const corto = { codigo: '123456', nombre: 'CORTO' }
+  const resultados = buscarArticulos({
+    articulos: [completo, corto],
+    busqueda: ' p06123456 ',
+    contextoBusqueda: 'CONTEXTO INCOMPATIBLE',
+    limiteResultados: 1,
+    elegirCodigoConPrefijo: true,
+  })
+
+  assert.deepEqual(resultados.map(({ articulo }) => articulo), [completo, corto])
+  assert.ok(resultados.every(({ tipoCoincidencia }) => tipoCoincidencia === 'codigo-con-prefijo-ambiguo'))
+})
+
+test('la regla admite solo P01 a P06 al inicio y exige texto después del prefijo', () => {
+  for (const prefijo of ['P00', 'P07', 'P08', 'P09']) {
+    assert.equal(obtenerCoincidenciasExactasConPrefijo([], `${prefijo}123`), null)
+  }
+  assert.equal(obtenerCoincidenciasExactasConPrefijo([], '123456'), null)
+  assert.equal(obtenerCoincidenciasExactasConPrefijo([], '12P06123456'), null)
+  assert.equal(obtenerCoincidenciasExactasConPrefijo([], 'P01'), null)
+})
+
+test('la variante quita un único prefijo y conserva guiones, ceros y mayúsculas normalizadas', () => {
+  const completo = { codigo: 'P06P0600123-A', nombre: 'COMPLETO' }
+  const corto = { codigo: 'P0600123-A', nombre: 'CORTO' }
+  const conGuion = { codigo: 'P06-00123', nombre: 'CON GUION' }
+  const sinGuion = { codigo: '-00123', nombre: 'SIN PREFIJO' }
+
+  assert.deepEqual(
+    resolverBusquedaArticuloConPrefijo({ articulos: [completo, corto], busqueda: ' p06p0600123-a ' })
+      .opciones.map(({ codigo }) => codigo),
+    ['P06P0600123-A', 'P0600123-A'],
+  )
+  assert.deepEqual(
+    resolverBusquedaArticuloConPrefijo({ articulos: [conGuion, sinGuion], busqueda: 'p06-00123' })
+      .opciones.map(({ codigo }) => codigo),
+    ['P06-00123', '-00123'],
+  )
+})
+
+test('la regla omite una variante duplicada y conserva el fallback cuando no hay coincidencias únicas', () => {
+  const completoDuplicado = [
+    { codigo: 'P06123456', nombre: 'COMPLETO A' },
+    { codigo: 'P06123456', nombre: 'COMPLETO B' },
+    { codigo: '123456', nombre: 'CORTO ÚNICO' },
+  ]
+  assert.deepEqual(
+    resolverBusquedaArticuloConPrefijo({ articulos: completoDuplicado, busqueda: 'P06123456' })
+      .opciones.map(({ codigo }) => codigo),
+    ['123456'],
+  )
+
+  const duplicados = [
+    { codigo: 'P06123456', nombre: 'COMPLETO A' },
+    { codigo: 'P06123456', nombre: 'COMPLETO B' },
+    { codigo: '123456', nombre: 'CORTO A' },
+    { codigo: '123456', nombre: 'CORTO B' },
+  ]
+  assert.deepEqual(resolverBusquedaArticuloConPrefijo({ articulos: duplicados, busqueda: 'P06123456' }).opciones, [])
+  assert.equal(obtenerArticuloPorCodigoEscaneado(duplicados, 'P06123456'), null)
+
+  const soloFallback = [{ codigo: 'ABC', nombre: 'ARTÍCULO DEL FALLBACK' }]
+  assert.deepEqual(
+    buscarArticulos({ articulos: soloFallback, busqueda: 'P06ABC', elegirCodigoConPrefijo: true })
+      .map(({ articulo }) => articulo.codigo),
+    ['ABC'],
+  )
+})
+
+test('el modo desactivado conserva la prioridad anterior del código P06 completo', () => {
+  const completo = { codigo: 'P06123456', nombre: 'COMPLETO' }
+  const corto = { codigo: '123456', nombre: 'CORTO' }
+  const resultado = buscarArticulos({ articulos: [completo, corto], busqueda: 'P06123456' })
+
+  assert.equal(resultado.length, 1)
+  assert.equal(resultado[0].articulo, completo)
+  assert.equal(resultado[0].tipoCoincidencia, 'codigo-escaneado')
 })
 
 test('actualiza los datos preparados si cambia un artículo', () => {
