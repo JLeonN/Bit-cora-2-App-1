@@ -86,6 +86,8 @@
           v-if="mostrarBuscador && busquedaArticulo.length >= 3"
           :busqueda="busquedaArticulo"
           :contexto-busqueda="contextoBusqueda"
+          elegir-codigo-con-prefijo
+          :codigo-confirmado="codigoConfirmado"
           @articulo-seleccionado="seleccionarArticulo"
           @estado-busqueda="manejarEstadoBuscador"
         />
@@ -253,8 +255,10 @@
     </transition>
 
     <CamaraEscaneo
+      ref="camaraEscaneoRef"
       v-if="mostrarCamara"
       :escaneo-unico="true"
+      elegir-codigo-con-prefijo
       @cancelar="cerrarCamara"
       @finalizar="procesarCodigosEscaneados"
       @modal-abierto="manejarModalAbierto"
@@ -271,6 +275,7 @@ import { Preferences } from '@capacitor/preferences'
 import { IconCamera, IconTrash, IconCopy, IconBrandWhatsapp, IconMinus, IconPlus, IconFileSpreadsheet, IconPackages, IconTag } from '@tabler/icons-vue'
 import BotonBaseDatosFaltante from '../components/Logica/Compartidos/BotonBaseDatosFaltante.vue'
 import BuscadorArticulos from '../components/Logica/Compartidos/BuscadorArticulos.vue'
+import { resolverBusquedaArticuloConPrefijo } from '../components/Logica/Compartidos/ServicioBusquedaArticulos.js'
 import CampoContextoArticulo from '../components/Logica/Compartidos/CampoContextoArticulo.vue'
 import CamaraEscaneo from '../components/Logica/Ubicaciones/CamaraEscaneo.vue'
 import GestorListados from '../components/Logica/Listados/GestorListados.vue'
@@ -423,6 +428,7 @@ async function enviarEstanteAEtiquetas() {
 }
 
 const busquedaArticulo = ref('')
+const codigoConfirmado = ref('')
 const contextoBusqueda = ref('')
 const articuloConsultado = ref(null)
 const ubicacionActualVisual = ref('')
@@ -442,6 +448,7 @@ const nuevaUbicacion = ref('')
 const modalActivo = ref(false)
 const baseDatosCargada = ref(false)
 const inputBusquedaRef = ref(null)
+const camaraEscaneoRef = ref(null)
 const inputNuevaUbicacionRef = ref(null)
 const bloqueBuscadorRef = ref(null)
 const ultimoEspacioTiempo = ref(0)
@@ -732,6 +739,7 @@ const manejarDobleEspacio = (evento) => {
 }
 
 const manejarInputBusqueda = (evento) => {
+  codigoConfirmado.value = ''
   seleccionRecienteDesdeBuscador.value = false
   normalizarInputPreservandoCursor({
     evento,
@@ -789,7 +797,23 @@ const buscarArticuloExacto = () => {
     return
   }
 
-  const articulo = buscarEnBase(busquedaArticulo.value)
+  const busquedaActual = busquedaArticulo.value.trim().toUpperCase()
+  if (busquedaActual !== codigoConfirmado.value) {
+    const { opciones } = resolverBusquedaArticuloConPrefijo({
+      articulos: obtenerArticulosCargados(),
+      busqueda: busquedaActual,
+    })
+    if (opciones.length > 1) {
+      articuloConsultado.value = null
+      mostrarBuscador.value = true
+      return
+    }
+    if (opciones.length === 1) {
+      seleccionarArticulo(opciones[0])
+      return
+    }
+  }
+  const articulo = buscarEnBase(busquedaActual)
   if (!articulo) {
     Notify.create({
       type: 'warning',
@@ -824,6 +848,7 @@ const seleccionarArticulo = (articulo, opciones = {}) => {
   const { esAutoseleccionEscaner = false } = opciones
   const historial = obtenerHistorialUbicaciones(articulo.codigo)
   busquedaArticulo.value = articulo.codigo
+  codigoConfirmado.value = articulo.codigo.trim().toUpperCase()
   seleccionRecienteDesdeBuscador.value = true
   articuloConsultado.value = { ...articulo, historialUbicaciones: historial }
   cerrarPanelesEnvio()
@@ -834,6 +859,10 @@ const seleccionarArticulo = (articulo, opciones = {}) => {
 }
 
 const manejarEstadoBuscador = (estado) => {
+  if (estado?.opcionesConPrefijo?.length > 1) {
+    articuloConsultado.value = null
+    return
+  }
   if (
     !estado?.baseDatosCargada ||
     !estado?.busquedaValida ||
@@ -863,11 +892,15 @@ const cerrarCamara = () => {
   mostrarCamara.value = false
 }
 
-const procesarCodigosEscaneados = (codigos) => {
+const procesarCodigosEscaneados = (codigos, articuloResuelto = null) => {
   cerrarCamara()
   if (!Array.isArray(codigos) || codigos.length === 0) return
 
   const codigoPrincipal = codigos[0]
+  if (articuloResuelto) {
+    seleccionarArticulo(articuloResuelto, { esAutoseleccionEscaner: true })
+    return
+  }
   busquedaArticulo.value = codigoPrincipal
   seleccionRecienteDesdeBuscador.value = false
   const articulo = buscarEnBase(codigoPrincipal) || {
@@ -973,6 +1006,7 @@ const manejarModalCerrado = () => {
 
 function cerrarPasoAtrasNativo() {
   if (mostrarCamara.value) {
+    if (camaraEscaneoRef.value?.cancelarEleccionPendiente()) return true
     cerrarCamara()
     modalActivo.value = false
     return true

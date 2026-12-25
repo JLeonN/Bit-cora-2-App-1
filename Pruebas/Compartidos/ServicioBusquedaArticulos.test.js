@@ -4,6 +4,7 @@ import {
   buscarArticulos,
   buscarArticulosParaListado,
   obtenerArticuloExacto,
+  resolverBusquedaArticuloConPrefijo,
 } from '../../src/components/Logica/Compartidos/ServicioBusquedaArticulos.js'
 
 const articulos = [
@@ -69,6 +70,39 @@ test('mantiene la resolución exacta utilizada al presionar Enter', () => {
     obtenerArticuloExacto({ articulos, busqueda: 'TABLERO MAX DELANTERO' })?.codigo,
     'MAX-100',
   )
+})
+
+test('ofrece primero el código completo y luego su variante corta para todos los prefijos admitidos', () => {
+  const articulos = []
+  const prefijos = ['P01', 'P02', 'P03', 'P04', 'P05', 'P06']
+  for (const prefijo of prefijos) {
+    const codigoCorto = `${prefijo.slice(-1)}00123`
+    articulos.push({ codigo: `${prefijo}${codigoCorto}`, nombre: `COMPLETO ${prefijo}` })
+    articulos.push({ codigo: codigoCorto, nombre: `CORTO ${prefijo}` })
+    const resultados = buscarArticulos({ articulos, busqueda: `${prefijo}${codigoCorto}`, elegirCodigoConPrefijo: true })
+    assert.deepEqual(resultados.map(({ articulo }) => articulo.codigo), [`${prefijo}${codigoCorto}`, codigoCorto])
+    assert.ok(resultados.every(({ tipoCoincidencia }) => tipoCoincidencia === 'codigo-con-prefijo-ambiguo'))
+  }
+})
+
+test('la resolución del prefijo solo considera códigos completos y únicos', () => {
+  const articulos = [
+    { codigo: 'P06123456', nombre: 'ARTÍCULO COMPLETO' },
+    { codigo: '123456', nombre: 'ARTÍCULO CORTO' },
+    { codigo: 'P02SOLO', nombre: 'SOLO COMPLETO' },
+  ]
+  assert.deepEqual(
+    resolverBusquedaArticuloConPrefijo({ articulos, busqueda: ' P06123456 ' }).opciones.map(({ codigo }) => codigo),
+    ['P06123456', '123456'],
+  )
+  assert.deepEqual(
+    resolverBusquedaArticuloConPrefijo({ articulos, busqueda: 'P02SOLO' }).opciones.map(({ codigo }) => codigo),
+    ['P02SOLO'],
+  )
+  assert.deepEqual(resolverBusquedaArticuloConPrefijo({ articulos, busqueda: 'P07X' }).opciones, [])
+  assert.deepEqual(resolverBusquedaArticuloConPrefijo({ articulos, busqueda: '12P06123456' }).opciones, [])
+  assert.deepEqual(resolverBusquedaArticuloConPrefijo({ articulos, busqueda: 'P01' }).opciones, [])
+  assert.equal(buscarArticulos({ articulos, busqueda: 'P06123456' })[0].articulo.codigo, 'P06123456')
 })
 
 test('actualiza los datos preparados si cambia un artículo', () => {

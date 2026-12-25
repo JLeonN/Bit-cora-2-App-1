@@ -1,4 +1,18 @@
-import { obtenerArticuloPorCodigoEscaneado } from './CodigoEscaner.js'
+import {
+  obtenerArticuloPorCodigoEscaneado,
+  obtenerCoincidenciasExactasConPrefijo,
+} from './CodigoEscaner.js'
+
+export function resolverBusquedaArticuloConPrefijo({ articulos, busqueda }) {
+  const coincidencias = obtenerCoincidenciasExactasConPrefijo(articulos, busqueda)
+  if (!coincidencias) return { opciones: [], codigoConPrefijo: '' }
+
+  const opciones = [coincidencias.completo, coincidencias.sinPrefijo].filter(Boolean)
+  return {
+    opciones,
+    codigoConPrefijo: coincidencias.codigoLeido,
+  }
+}
 import {
   expandirAbreviacionesArticulo,
   sonPalabrasEquivalentesArticulo,
@@ -148,8 +162,15 @@ function ordenarPorRelevancia(datosArticulos, datosBusqueda) {
 }
 
 // Los códigos exactos ignoran el contexto por seguridad operativa.
-export function buscarArticulos({ articulos, busqueda, contextoBusqueda = '', limiteResultados = 50 }) {
+export function buscarArticulos({ articulos, busqueda, contextoBusqueda = '', limiteResultados = 50, elegirCodigoConPrefijo = false }) {
   if (!Array.isArray(articulos) || !String(busqueda || '').trim()) return []
+  if (elegirCodigoConPrefijo) {
+    const { opciones } = resolverBusquedaArticuloConPrefijo({ articulos, busqueda })
+    if (opciones.length) {
+      const tipoCoincidencia = opciones.length > 1 ? 'codigo-con-prefijo-ambiguo' : 'codigo-escaneado'
+      return opciones.map((articulo) => ({ articulo, tipoCoincidencia }))
+    }
+  }
   const escaneado = obtenerArticuloPorCodigoEscaneado(articulos, busqueda)
   if (escaneado) return [{ articulo: escaneado, tipoCoincidencia: 'codigo-escaneado' }]
 

@@ -5,7 +5,12 @@
         <span v-if="baseDatosCargada">Artículos encontrados</span>
         <span v-else class="titulo-sin-base-mejorado"><IconDatabaseX :size="16" /> Base de datos no cargada</span>
       </div>
-      <div v-if="resultadosBusqueda.length && baseDatosCargada" class="lista-resultados-mejorada">
+      <OpcionesArticuloConPrefijo
+        v-if="resultadosBusqueda[0]?.tipoCoincidencia === 'codigo-con-prefijo-ambiguo'"
+        :opciones="resultadosBusqueda.map((resultado) => resultado.articulo)"
+        @articulo-seleccionado="seleccionarArticulo"
+      />
+      <div v-else-if="resultadosBusqueda.length && baseDatosCargada" class="lista-resultados-mejorada">
         <div v-for="(resultado, indice) in resultadosBusqueda" :key="indice" class="item-resultado-mejorado" @mousedown.prevent @click="seleccionarArticulo(resultado.articulo)">
           <div class="nombre-resultado-mejorado">
             <span v-for="(parte, indiceParte) in obtenerPartesTextoResaltado(resultado.articulo.nombre, busqueda)" :key="indiceParte" :class="{ 'texto-resaltado-mejorado': parte.resaltado }">{{ parte.texto }}</span>
@@ -29,11 +34,14 @@ import { computed, ref, shallowRef, onMounted, onUnmounted, watch } from 'vue'
 import { IconDatabaseX, IconSearch } from '@tabler/icons-vue'
 import { obtenerArticulosCargados, obtenerEstadoCarga } from '../../BaseDeDatos/LectorExcel.js'
 import { buscarArticulos } from './ServicioBusquedaArticulos.js'
+import OpcionesArticuloConPrefijo from './OpcionesArticuloConPrefijo.vue'
 
 const props = defineProps({
   busqueda: { type: String, default: '' },
   contextoBusqueda: { type: String, default: '' },
   permitirAgregarInexistente: { type: Boolean, default: false },
+  elegirCodigoConPrefijo: { type: Boolean, default: false },
+  codigoConfirmado: { type: String, default: '' },
 })
 const emit = defineEmits(['articulo-seleccionado', 'estado-busqueda'])
 const articulosDisponibles = shallowRef([])
@@ -44,11 +52,13 @@ const maximosResultados = 50
 const mostrarLista = computed(() => props.busqueda.length >= caracteresMinimos)
 const resultadosBusqueda = computed(() => {
   if (!mostrarLista.value || !baseDatosCargada.value) return []
+  if (props.codigoConfirmado && props.busqueda.trim().toUpperCase() === props.codigoConfirmado.trim().toUpperCase()) return []
   return buscarArticulos({
     articulos: articulosDisponibles.value,
     busqueda: props.busqueda,
     contextoBusqueda: props.contextoBusqueda,
     limiteResultados: maximosResultados,
+    elegirCodigoConPrefijo: props.elegirCodigoConPrefijo,
   })
 })
 const estadoBusqueda = computed(() => ({
@@ -59,6 +69,9 @@ const estadoBusqueda = computed(() => ({
   cantidadResultados: resultadosBusqueda.value.length,
   articuloUnico: resultadosBusqueda.value.length === 1 ? resultadosBusqueda.value[0].articulo : null,
   tipoCoincidenciaUnica: resultadosBusqueda.value.length === 1 ? resultadosBusqueda.value[0].tipoCoincidencia : '',
+  opcionesConPrefijo: resultadosBusqueda.value[0]?.tipoCoincidencia === 'codigo-con-prefijo-ambiguo'
+    ? resultadosBusqueda.value.map((resultado) => resultado.articulo)
+    : [],
 }))
 
 function actualizarArticulos() {

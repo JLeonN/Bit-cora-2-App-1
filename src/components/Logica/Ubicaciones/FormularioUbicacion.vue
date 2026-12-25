@@ -42,6 +42,8 @@
               v-if="mostrarBuscador && nuevoCodigo.length >= 3"
               :busqueda="nuevoCodigo"
               :contexto-busqueda="contextoBusqueda"
+              elegir-codigo-con-prefijo
+              :codigo-confirmado="codigoConfirmado"
               @articulo-seleccionado="seleccionarArticuloDelBuscador"
               @estado-busqueda="manejarEstadoBuscador"
             />
@@ -143,6 +145,7 @@
 
   <CamaraUbicaciones
     v-if="mostrarCamara"
+    ref="camaraUbicacionesRef"
     @cancelar="cerrarCamara"
     @finalizar="procesarUbicacionesEscaneadas"
     @modal-abierto="manejarModalAbierto"
@@ -158,6 +161,8 @@ import CamaraUbicaciones from './CamaraUbicaciones.vue'
 import BuscadorArticulos from '../Compartidos/BuscadorArticulos.vue'
 import CampoContextoArticulo from '../Compartidos/CampoContextoArticulo.vue'
 import ControlAutoseleccionArticulo from '../Compartidos/ControlAutoseleccionArticulo.vue'
+import { obtenerArticulosCargados } from '../../BaseDeDatos/LectorExcel.js'
+import { resolverBusquedaArticuloConPrefijo } from '../Compartidos/ServicioBusquedaArticulos.js'
 import { normalizarInputPreservandoCursor } from '../Compartidos/NormalizarInputCursor.js'
 import {
   manejarDobleEspacioInput,
@@ -194,6 +199,7 @@ const animarErrorCodigo = ref(false)
 const errorUbicacion = ref(false)
 const animarErrorUbicacion = ref(false)
 const mostrarCamara = ref(false)
+const camaraUbicacionesRef = ref(null)
 
 // --- Control de doble espacio ---
 const ultimoEspacioTiempo = ref(0)
@@ -203,6 +209,7 @@ const mostrarBuscador = ref(false)
 const inputEnfocado = ref(false)
 const seleccionRecienteDesdeBuscador = ref(false)
 const articuloSeleccionadoInfo = ref(null)
+const codigoConfirmado = ref('')
 const origenSeleccionActual = ref('ninguno')
 const mantenerBuscadorVisible = ref(false)
 const autoseleccionandoCodigo = ref(false)
@@ -268,6 +275,7 @@ function manejarInputCodigo(evento) {
   })
 
   restablecerPlaceholderCodigo()
+  codigoConfirmado.value = ''
   seleccionRecienteDesdeBuscador.value = false
   if (autoseleccionandoCodigo.value) return
   const codigoActual = nuevoCodigo.value.trim().toUpperCase()
@@ -343,6 +351,7 @@ function seleccionarArticuloDelBuscador(articulo, opciones = {}) {
   const { esAutoseleccion = false } = opciones
   autoseleccionandoCodigo.value = esAutoseleccion
   nuevoCodigo.value = articulo.codigo
+  codigoConfirmado.value = articulo.codigo.trim().toUpperCase()
   articuloSeleccionadoInfo.value = construirInfoArticulo(articulo)
   origenSeleccionActual.value = esAutoseleccion ? 'automatica' : 'manual'
   seleccionRecienteDesdeBuscador.value = true
@@ -401,6 +410,13 @@ function manejarEstadoBuscador(estado) {
     return
   }
 
+  if (estado.opcionesConPrefijo?.length > 1) {
+    articuloSeleccionadoInfo.value = null
+    origenSeleccionActual.value = 'ninguno'
+    mantenerBuscadorVisible.value = true
+    return
+  }
+
   if (estado.cantidadResultados === 1 && estado.articuloUnico) {
     if (!autoseleccionArticuloHabilitada.value) {
       if (origenSeleccionActual.value === 'automatica') {
@@ -441,6 +457,19 @@ function formatearUbicacion() {
 // --- LÓGICA DE ENVÍO Y VALIDACIÓN ---
 async function gestionarEnvio() {
   if (bloqueandoClick.value) return
+  const codigoEscrito = nuevoCodigo.value.trim().toUpperCase()
+  if (codigoEscrito !== codigoConfirmado.value) {
+    const { opciones } = resolverBusquedaArticuloConPrefijo({
+      articulos: obtenerArticulosCargados(),
+      busqueda: codigoEscrito,
+    })
+    if (opciones.length > 1) {
+      mostrarBuscador.value = true
+      mantenerBuscadorVisible.value = true
+      return
+    }
+    if (opciones.length === 1) seleccionarArticuloDelBuscador(opciones[0])
+  }
   bloqueandoClick.value = true
 
   let valido = true
@@ -513,6 +542,7 @@ function cerrarCamara() {
 
 function cerrarPasoAtrasNativo() {
   if (mostrarCamara.value) {
+    if (camaraUbicacionesRef.value?.cancelarEleccionPendiente()) return true
     cerrarCamara()
     return true
   }
@@ -524,6 +554,7 @@ function cerrarPasoAtrasNativo() {
 }
 
 function procesarUbicacionesEscaneadas(ubicaciones) {
+  codigoConfirmado.value = ''
   for (const item of ubicaciones) {
     emit('ubicacion-agregada', {
       codigo: item.codigo, // Ya viene en mayúsculas desde la cámara

@@ -9,6 +9,12 @@
         </div>
       </div>
       <div v-if="mensaje" class="mensaje-temporal mensaje-camara-pedidos" role="status">{{ mensaje }}</div>
+      <ModalArticuloConPrefijo
+        :model-value="Boolean(eleccionPendiente)"
+        :opciones="eleccionPendiente?.opciones || []"
+        @articulo-seleccionado="resolverEleccionPendiente"
+        @cancelar="cancelarEleccionPendiente"
+      />
       <div v-if="modoUbicaciones" class="campo-ubicacion-escaneo">
         <input v-model="ubicacion" type="text" placeholder="Ubicación para los próximos artículos" aria-label="Ubicación para los próximos artículos" />
         <button v-if="ubicacion" type="button" class="boton-eliminar-escaneado" aria-label="Limpiar ubicación" @click="limpiarUbicacion"><IconTrash :size="18" /></button>
@@ -34,23 +40,28 @@ import { BarcodeFormat, BrowserMultiFormatReader, DecodeHintType, NotFoundExcept
 import { IconTrash, IconX } from '@tabler/icons-vue'
 import { obtenerArticulosCargados } from '../../BaseDeDatos/LectorExcel.js'
 import { obtenerArticuloExacto } from '../Compartidos/ServicioBusquedaArticulos.js'
+import { resolverBusquedaArticuloConPrefijo } from '../Compartidos/ServicioBusquedaArticulos.js'
+import ModalArticuloConPrefijo from '../Compartidos/ModalArticuloConPrefijo.vue'
 import { guardarUltimaUbicacion, obtenerUltimaUbicacion, limpiarUltimaUbicacion } from './recordarUltimaTipografia.js'
 
 const props = defineProps({
   escaneoUnico: { type: Boolean, default: false },
   modoUbicaciones: { type: Boolean, default: false },
+  elegirCodigoConPrefijo: { type: Boolean, default: false },
 })
 const emit = defineEmits(['cancelar', 'finalizar', 'modal-abierto', 'modal-cerrado'])
 const videoCamara = ref(null)
 const articulos = ref([])
 const ubicacion = ref('')
 const mensaje = ref('')
+const eleccionPendiente = ref(null)
 let lector = null
 let desmontado = false
 let emitido = false
 let temporizadorMensaje = null
 let ultimoCodigo = ''
 let ultimoInstante = 0
+let codigoEnEsperaDeRetiro = ''
 function mostrarMensaje(texto) {
   mensaje.value = texto
   clearTimeout(temporizadorMensaje)
@@ -66,11 +77,14 @@ async function limpiarUbicacion() {
 }
 function procesarCodigo(valor) {
   const codigo = valor.trim().toUpperCase()
-  if (!codigo || emitido) return
-  if (props.escaneoUnico) {
-    emitido = true
-    emit('finalizar', [codigo])
-    return
+  if (!codigo || emitido || eleccionPendiente.value) return
+  if (codigoEnEsperaDeRetiro) {
+    if (codigo === codigoEnEsperaDeRetiro) {
+      ultimoCodigo = codigo
+      ultimoInstante = Date.now()
+      return
+    }
+    codigoEnEsperaDeRetiro = ''
   }
   const instante = Date.now()
   if (codigo === ultimoCodigo && instante - ultimoInstante < 2000) return
@@ -81,7 +95,32 @@ function procesarCodigo(valor) {
     mostrarMensaje('Ingresá una ubicación antes de escanear')
     return
   }
-  const encontrado = obtenerArticuloExacto({ articulos: obtenerArticulosCargados(), busqueda: codigo })
+  const articulosDisponibles = obtenerArticulosCargados()
+  const encontrado = obtenerArticuloExacto({ articulos: articulosDisponibles, busqueda: codigo })
+  if (props.elegirCodigoConPrefijo) {
+    const { opciones } = resolverBusquedaArticuloConPrefijo({ articulos: articulosDisponibles, busqueda: codigo })
+    if (opciones.length > 1) {
+      eleccionPendiente.value = { codigoLeido: codigo, ubicacionActual, opciones }
+      return
+    }
+    if (opciones.length === 1) {
+      if (props.escaneoUnico) {
+        emitido = true
+        emit('finalizar', [codigo], opciones[0])
+        return
+      }
+      incorporarArticuloEscaneado(codigo, ubicacionActual, opciones[0])
+      return
+    }
+  }
+  if (props.escaneoUnico) {
+    emitido = true
+    emit('finalizar', [codigo], encontrado)
+    return
+  }
+  incorporarArticuloEscaneado(codigo, ubicacionActual, encontrado)
+}
+function incorporarArticuloEscaneado(codigo, ubicacionActual, encontrado) {
   const codigoArticulo = String(encontrado?.codigo || codigo).trim().toUpperCase()
   if (articulos.value.some((articulo) => articulo.codigo === codigoArticulo)) {
     mostrarMensaje(`El código ${codigoArticulo} ya está en la lista`)
@@ -94,6 +133,23 @@ function procesarCodigo(valor) {
     void guardarUltimaUbicacion(ubicacionActual)
   }
   mostrarMensaje(`Agregado: ${codigo}`)
+}
+function resolverEleccionPendiente(articulo) {
+  const pendiente = eleccionPendiente.value
+  if (!pendiente) return
+  eleccionPendiente.value = null
+  if (props.escaneoUnico) {
+    emitido = true
+    emit('finalizar', [pendiente.codigoLeido], articulo)
+    return
+  }
+  incorporarArticuloEscaneado(pendiente.codigoLeido, pendiente.ubicacionActual, articulo)
+}
+function cancelarEleccionPendiente() {
+  if (!eleccionPendiente.value) return false
+  codigoEnEsperaDeRetiro = eleccionPendiente.value.codigoLeido
+  eleccionPendiente.value = null
+  return true
 }
 async function iniciarCamara() {
   try {
@@ -116,8 +172,9 @@ async function iniciarCamara() {
   }
 }
 function finalizar() {
-  if (articulos.value.length) emit('finalizar', articulos.value.map((articulo) => props.modoUbicaciones ? { codigo: articulo.codigo, ubicacion: articulo.ubicacion } : articulo.codigo))
+  if (!eleccionPendiente.value && articulos.value.length) emit('finalizar', articulos.value.map((articulo) => props.modoUbicaciones ? { codigo: articulo.codigo, ubicacion: articulo.ubicacion } : articulo.codigo))
 }
+defineExpose({ cancelarEleccionPendiente })
 onMounted(async () => {
   emit('modal-abierto')
   if (props.modoUbicaciones) ubicacion.value = (await obtenerUltimaUbicacion()) || ''
