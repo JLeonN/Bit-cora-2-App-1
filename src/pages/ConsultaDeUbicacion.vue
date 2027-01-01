@@ -134,6 +134,7 @@
           <p class="valor-nombre">{{ articuloConsultado.nombre }}</p>
           <p class="valor-codigo">{{ articuloConsultado.codigo }}</p>
           <p class="valor-stock-excel">Stock del Excel: {{ articuloConsultado.stock || 'Sin stock' }}</p>
+          <CodigoBarraConsulta v-if="!articuloConsultado.inexistente" :codigo="String(articuloConsultado.codigo || '')" />
         </div>
 
         <button v-if="!articuloConsultado.inexistente" type="button" class="boton-actualizar-ubicacion" @click="alternarEditorUbicacion">
@@ -279,6 +280,7 @@ import { resolverBusquedaArticuloConPrefijo } from '../components/Logica/Compart
 import CampoContextoArticulo from '../components/Logica/Compartidos/CampoContextoArticulo.vue'
 import CamaraEscaneo from '../components/Logica/Ubicaciones/CamaraEscaneo.vue'
 import GestorListados from '../components/Logica/Listados/GestorListados.vue'
+import CodigoBarraConsulta from '../components/Logica/Ubicaciones/CodigoBarraConsulta.vue'
 import {
   obtenerInformacionArchivo,
   obtenerArticulosCargados,

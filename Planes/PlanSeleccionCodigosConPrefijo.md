@@ -101,7 +101,9 @@ Hay etiquetas con un prefijo impreso que puede formar parte del código real de 
 - [ ] Fase Testing
 
 Fecha de creación: 25 de diciembre de 2026  
-Fecha de última actualización: 25 de diciembre de 2026  
+Fecha de última actualización: 1 de enero de 2027
 Estado: EN PROCESO
 
   Nota de verificación: la interacción de teclado en Ubicaciones (autoselección activada y desactivada) y Consulta se completó en Android, incluida la entrada progresiva, Enter sin selección, tarjetas accesibles con teclado, selección de ambas variantes y ocultamiento de ficha previa. También se confirmó que Agregar no supera una ambigüedad sin resolver. Sigue pendiente verificar el guardado después de elegir en el formulario. La Fase Testing permanece parcial hasta terminar ese caso y los casos de cámara, responsive y regresiones.
+
+- [x] Leo informó el 1 de enero que probó la versión de GitHub Pages desde el navegador del trabajo y el resultado le pareció bueno. No probó la cámara en esa versión. Los casos específicos de cámara y las demás verificaciones sin evidencia siguen abiertos.
