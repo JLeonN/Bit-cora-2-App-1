@@ -1,16 +1,14 @@
 {
-  "versionDisponible": "4.2.56",
+  "versionDisponible": "4.2.57",
   "urlPlayStore": "https://play.google.com/store/apps/details?id=bitacora.v2",
   "mostrarActualizacion": true,
   "cambios": {
     "es-AR": [
       {
-        "apartado": "Novedades",
+        "apartado": "Correcciones",
         "novedades": [
-          "Al escanear o escribir un código con prefijo P01 a P06, podés elegir el artículo si también existe sin prefijo.",
-          "Consultá búsquedas anteriores con los botones Anterior y Siguiente.",
-          "Mostrá el código de barras del artículo consultado y ajustá su tamaño.",
-          "Mejoramos la relectura de etiquetas y el guardado de ubicaciones."
+          "Corregimos la configuración de anuncios y el aviso de actualización al abrir la aplicación.",
+          "Incluye las mejoras recientes de búsqueda con prefijos, historial y código de barras."
         ]
       }
     ]
