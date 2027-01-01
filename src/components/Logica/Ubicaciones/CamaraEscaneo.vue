@@ -62,6 +62,8 @@ let temporizadorMensaje = null
 let ultimoCodigo = ''
 let ultimoInstante = 0
 let codigoEnEsperaDeRetiro = ''
+let ultimoAvistamientoCodigo = 0
+const TIEMPO_RETIRO_CODIGO = 2000
 function mostrarMensaje(texto) {
   mensaje.value = texto
   clearTimeout(temporizadorMensaje)
@@ -80,14 +82,15 @@ function procesarCodigo(valor) {
   if (!codigo || emitido || eleccionPendiente.value) return
   if (codigoEnEsperaDeRetiro) {
     if (codigo === codigoEnEsperaDeRetiro) {
+      ultimoAvistamientoCodigo = Date.now()
       ultimoCodigo = codigo
-      ultimoInstante = Date.now()
+      ultimoInstante = ultimoAvistamientoCodigo
       return
     }
     codigoEnEsperaDeRetiro = ''
   }
   const instante = Date.now()
-  if (codigo === ultimoCodigo && instante - ultimoInstante < 2000) return
+  if (codigo === ultimoCodigo && instante - ultimoInstante < TIEMPO_RETIRO_CODIGO) return
   ultimoCodigo = codigo
   ultimoInstante = instante
   const ubicacionActual = ubicacion.value.trim().replace(/\s+/g, '-').toUpperCase()
@@ -137,7 +140,7 @@ function incorporarArticuloEscaneado(codigo, ubicacionActual, encontrado) {
 function resolverEleccionPendiente(articulo) {
   const pendiente = eleccionPendiente.value
   if (!pendiente) return
-  codigoEnEsperaDeRetiro = pendiente.codigoLeido
+  esperarRetiroCodigo(pendiente.codigoLeido)
   eleccionPendiente.value = null
   if (props.escaneoUnico) {
     emitido = true
@@ -148,9 +151,31 @@ function resolverEleccionPendiente(articulo) {
 }
 function cancelarEleccionPendiente() {
   if (!eleccionPendiente.value) return false
-  codigoEnEsperaDeRetiro = eleccionPendiente.value.codigoLeido
+  esperarRetiroCodigo(eleccionPendiente.value.codigoLeido)
   eleccionPendiente.value = null
   return true
+}
+function esperarRetiroCodigo(codigo) {
+  codigoEnEsperaDeRetiro = codigo
+  ultimoAvistamientoCodigo = Date.now()
+}
+function procesarFotograma(resultado, error) {
+  if (desmontado) return
+  if (resultado?.text) {
+    // Registrar la etiqueta visible incluso mientras el diálogo está abierto.
+    if (codigoEnEsperaDeRetiro && resultado.text.trim().toUpperCase() === codigoEnEsperaDeRetiro) {
+      ultimoAvistamientoCodigo = Date.now()
+    }
+    procesarCodigo(resultado.text)
+    return
+  }
+  if (error instanceof NotFoundException && codigoEnEsperaDeRetiro &&
+      Date.now() - ultimoAvistamientoCodigo >= TIEMPO_RETIRO_CODIGO) {
+    codigoEnEsperaDeRetiro = ''
+    ultimoCodigo = ''
+    ultimoInstante = 0
+  }
+  if (error && !(error instanceof NotFoundException)) console.warn('Error de escaneo:', error)
 }
 async function iniciarCamara() {
   try {
@@ -161,11 +186,7 @@ async function iniciarCamara() {
     if (desmontado) return
     const trasera = dispositivos.find((dispositivo) => /back|rear/i.test(dispositivo.label))
     const id = trasera?.deviceId || dispositivos[0]?.deviceId || null
-    await lector.decodeFromVideoDevice(id, videoCamara.value, (resultado, error) => {
-      if (desmontado) return
-      if (resultado?.text) procesarCodigo(resultado.text)
-      if (error && !(error instanceof NotFoundException)) console.warn('Error de escaneo:', error)
-    })
+    await lector.decodeFromVideoDevice(id, videoCamara.value, procesarFotograma)
     if (desmontado) lector.reset()
   } catch (error) {
     if (!desmontado) mostrarMensaje('No se pudo acceder a la cámara. Revisá los permisos.')
