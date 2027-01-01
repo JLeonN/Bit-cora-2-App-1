@@ -34,3 +34,8 @@ Administra ajustes de ubicación de artículos usando el Excel principal cargado
 - Más de una fila con el mismo código se considera un conflicto.
 - El sistema no elimina ni decide automáticamente qué fila conservar.
 - El usuario debe resolverlo antes de enviar o exportar el Excel.
+
+### Selección por prefijos
+
+- En Ubicaciones y Consulta, los códigos P01 a P06 pueden coincidir con el código completo y con el código sin prefijo. Cuando ambos existen, el usuario elige una tarjeta con sus datos.
+- La cámara conserva la elección mientras la etiqueta sigue visible y permite releerla después de retirarla durante dos segundos.

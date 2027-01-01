@@ -41,3 +41,9 @@ Pantalla para buscar artículos y registrar cambios de ubicación sin salir del 
 
 - Consulta De Ubicación no decide automáticamente qué fila conservar ante duplicados.
 - El sistema prioriza visibilidad del conflicto para que la decisión la tome el usuario en Ubicaciones.
+
+### Navegación y código de barras
+
+- Anterior y Siguiente permiten recorrer hasta 50 códigos consultados, guardados localmente sin duplicados.
+- El código de barras del artículo se despliega bajo su ficha y permite ajustar el ancho. La preferencia de ancho se conserva en el dispositivo.
+- Guardar ubicación permite que el campo complete su formato al perder el foco.
