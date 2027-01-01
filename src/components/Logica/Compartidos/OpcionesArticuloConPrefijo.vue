@@ -2,8 +2,8 @@
   <section class="opciones-articulo-prefijo" aria-label="Elegí un artículo">
     <h3 v-if="mostrarTitulo">Elegí un artículo</h3>
     <button
-      v-for="articulo in opciones"
-      :key="articulo.codigo"
+      v-for="(articulo, indice) in opciones"
+      :key="`${articulo.codigo}-${indice}`"
       type="button"
       class="opcion-articulo-prefijo"
       @mousedown.prevent

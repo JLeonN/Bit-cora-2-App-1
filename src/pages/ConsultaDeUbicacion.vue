@@ -98,162 +98,176 @@
       </button>
     </div>
 
-    <transition name="mostrar-resultado">
-      <div v-if="articuloConsultado && modoConsulta === 'articulo'" class="resultado-consulta">
-        <div class="tarjeta-resultado" :class="{ 'tarjeta-sl-neon': esUbicacionOriginalSL }">
-          <div class="encabezado-resultado">
-            <p class="etiqueta-resultado">Historial de ubicaciones</p>
-            <button
-              type="button"
-              class="boton-compartir-whatsapp"
-              title="Compartir artículo por WhatsApp"
-              aria-label="Compartir artículo por WhatsApp"
-              @click="compartirArticuloWhatsApp"
-            >
-              <IconBrandWhatsapp :size="23" :stroke="2" aria-hidden="true" />
-            </button>
-          </div>
-          <p v-if="ubicacionActualVisual" class="ubicacion-original">Ubicación vigente: <strong>{{ ubicacionActualVisual }}</strong></p>
-          <div class="lista-historial-ubicaciones">
-            <p
-              v-for="(ubicacion, indice) in historialVisual"
-              :key="`historial-${indice}`"
-              class="valor-ubicacion"
-              :class="{ 'texto-sl-neon': ubicacion === 'SL' && esUbicacionOriginalSL }"
-            >
-              {{ ubicacion }}
-            </p>
-          </div>
-          <p class="ubicacion-original">
-            <IconFileSpreadsheet :size="16" class="icono-origen-excel" aria-hidden="true" />
-            Original Excel:
-            <strong :class="{ 'texto-sl-neon': esUbicacionOriginalSL }">{{
-              articuloConsultado.ubicacionAntigua || 'SIN UBICACIÓN'
-            }}</strong>
-          </p>
-          <p class="valor-nombre">{{ articuloConsultado.nombre }}</p>
-          <p class="valor-codigo">{{ articuloConsultado.codigo }}</p>
-          <p class="valor-stock-excel">Stock del Excel: {{ articuloConsultado.stock || 'Sin stock' }}</p>
-          <CodigoBarraConsulta v-if="!articuloConsultado.inexistente" :codigo="String(articuloConsultado.codigo || '')" />
-        </div>
+    <TransitionGroup v-if="modoConsulta === 'articulo' && historialConsultas.length" name="navegacion-historial" tag="div" class="navegacion-consultas" aria-label="Historial de consultas">
+      <button v-if="indiceConsulta > 0" key="anterior" type="button" @click="navegarConsulta(-1)"><IconChevronLeft :size="20" aria-hidden="true" /> Anterior</button>
+      <button v-if="indiceConsulta < historialConsultas.length - 1" key="siguiente" type="button" @click="navegarConsulta(1)">Siguiente <IconChevronRight :size="20" aria-hidden="true" /></button>
+    </TransitionGroup>
 
-        <button v-if="!articuloConsultado.inexistente" type="button" class="boton-actualizar-ubicacion" @click="alternarEditorUbicacion">
-          {{ mostrarEditorUbicacion ? 'Cancelar actualización' : 'Actualizar ubicación' }}
-        </button>
-
-        <transition name="mostrar-editor" @after-enter="mostrarContenidoDesplegado">
-          <form
-            v-if="mostrarEditorUbicacion"
-            class="editor-ubicacion"
-            @submit.prevent="guardarNuevaUbicacion"
-          >
-            <div class="campo-editor">
-              <input
-                ref="inputNuevaUbicacionRef"
-                v-model="nuevaUbicacion"
-                type="text"
-                enterkeyhint="done"
-                placeholder="Nueva ubicación"
-                class="input-ubicacion"
-                @blur="formatearNuevaUbicacion"
-              />
+    <div class="contenedor-resultados-consulta">
+      <transition name="mostrar-resultado">
+        <div v-if="articuloConsultado && modoConsulta === 'articulo'" :key="articuloConsultado.codigo" class="resultado-consulta">
+          <div class="tarjeta-resultado" :class="{ 'tarjeta-sl-neon': esUbicacionOriginalSL }">
+            <div class="encabezado-resultado">
+              <p class="etiqueta-resultado">Historial de ubicaciones</p>
               <button
-                v-if="nuevaUbicacion"
                 type="button"
-                class="boton-limpiar-ubicacion"
-                title="Limpiar ubicación"
-                @click="nuevaUbicacion = ''"
+                class="boton-compartir-whatsapp"
+                title="Compartir artículo por WhatsApp"
+                aria-label="Compartir artículo por WhatsApp"
+                @click="compartirArticuloWhatsApp"
               >
-                <IconTrash :size="16" />
+                <IconBrandWhatsapp :size="23" :stroke="2" aria-hidden="true" />
               </button>
             </div>
-            <button type="submit" class="boton-guardar-ubicacion">Guardar ubicación</button>
-          </form>
-        </transition>
+            <p v-if="ubicacionActualVisual" class="ubicacion-original">Ubicación vigente: <strong>{{ ubicacionActualVisual }}</strong></p>
+            <div class="lista-historial-ubicaciones">
+              <p
+                v-for="(ubicacion, indice) in historialVisual"
+                :key="`historial-${indice}`"
+                class="valor-ubicacion"
+                :class="{ 'texto-sl-neon': ubicacion === 'SL' && esUbicacionOriginalSL }"
+              >
+                {{ ubicacion }}
+              </p>
+            </div>
+            <p class="ubicacion-original">
+              <IconFileSpreadsheet :size="16" class="icono-origen-excel" aria-hidden="true" />
+              Original Excel:
+              <strong :class="{ 'texto-sl-neon': esUbicacionOriginalSL }">{{
+                articuloConsultado.ubicacionAntigua || 'SIN UBICACIÓN'
+              }}</strong>
+            </p>
+            <p class="valor-nombre">{{ articuloConsultado.nombre }}</p>
+            <p class="valor-codigo">{{ articuloConsultado.codigo }}</p>
+            <p class="valor-stock-excel">Stock del Excel: {{ articuloConsultado.stock || 'Sin stock' }}</p>
+            <CodigoBarraConsulta v-if="!articuloConsultado.inexistente" :codigo="String(articuloConsultado.codigo || '')" />
+          </div>
 
-        <div class="acciones-envio-consulta">
-          <button type="button" class="boton-accion-consulta" :disabled="enviandoStock" @click="enviarAStock">
-            {{ enviandoStock ? 'Enviando…' : 'Enviar a Stock' }}
+          <button v-if="!articuloConsultado.inexistente" type="button" class="boton-actualizar-ubicacion" @click="alternarEditorUbicacion">
+            {{ mostrarEditorUbicacion ? 'Cancelar actualización' : 'Actualizar ubicación' }}
           </button>
-          <div class="accion-desplegable-consulta">
-            <button
-              type="button"
-              class="boton-accion-consulta"
-              :aria-expanded="mostrarEnvioListado"
-              aria-controls="panel-envio-listado"
-              @click="alternarEnvioListado"
+
+          <transition name="mostrar-editor" @after-enter="mostrarContenidoDesplegado">
+            <form
+              v-if="mostrarEditorUbicacion"
+              class="editor-ubicacion"
+              @submit.prevent="guardarNuevaUbicacion"
             >
-              {{ mostrarEnvioListado ? 'Cerrar envío a Listado' : 'Enviar a Listado' }}
-            </button>
-            <transition name="mostrar-editor" @after-enter="mostrarContenidoDesplegado">
-              <div v-if="mostrarEnvioListado" id="panel-envio-listado" class="panel-envio-consulta">
-                <GestorListados
-                  :listados="listadosDisponibles"
-                  :listado-activo="listadoSeleccionado"
-                  :ocupado="enviandoListado"
-                  solo-seleccion
-                  @abrir="seleccionarListadoEnvio"
+              <div class="campo-editor">
+                <input
+                  ref="inputNuevaUbicacionRef"
+                  v-model="nuevaUbicacion"
+                  type="text"
+                  enterkeyhint="done"
+                  placeholder="Nueva ubicación"
+                  class="input-ubicacion"
+                  @blur="formatearNuevaUbicacion"
                 />
-                <button type="button" class="boton-confirmar-envio" :disabled="!idListadoSeleccionado || enviandoListado" @click="enviarAListado">
-                  {{ enviandoListado ? 'Enviando…' : 'Enviar al listado elegido' }}
+                <button
+                  v-if="nuevaUbicacion"
+                  type="button"
+                  class="boton-limpiar-ubicacion"
+                  title="Limpiar ubicación"
+                  @click="nuevaUbicacion = ''"
+                >
+                  <IconTrash :size="16" />
                 </button>
               </div>
-            </transition>
-          </div>
-          <div class="accion-desplegable-consulta">
-            <button
-              type="button"
-              class="boton-accion-consulta"
-              :aria-expanded="mostrarEnvioEtiquetas"
-              aria-controls="panel-envio-etiquetas"
-              @click="alternarEnvioEtiquetas"
-            >
-              {{ mostrarEnvioEtiquetas ? 'Cerrar envío a Etiquetas' : 'Enviar a Etiquetas' }}
+              <button type="submit" class="boton-guardar-ubicacion">Guardar ubicación</button>
+            </form>
+          </transition>
+
+          <div class="acciones-envio-consulta">
+            <button type="button" class="boton-accion-consulta" :disabled="enviandoStock" @click="enviarAStock">
+              {{ enviandoStock ? 'Enviando…' : 'Enviar a Stock' }}
             </button>
-            <transition name="mostrar-editor" @after-enter="mostrarContenidoDesplegado">
-              <form v-if="mostrarEnvioEtiquetas" id="panel-envio-etiquetas" class="panel-envio-consulta" @submit.prevent="enviarAEtiquetas">
-                <label for="copias-consulta">Cantidad de copias</label>
-                <div class="controles-copias-consulta">
-                  <button
-                    type="button"
-                    class="boton-cantidad-consulta"
-                    aria-label="Quitar una copia"
-                    :disabled="enviandoEtiquetas || cantidadCopias <= 1"
-                    @click="ajustarCantidadCopias(-1)"
-                  >
-                    <IconMinus :size="18" :stroke="2" aria-hidden="true" />
-                  </button>
-                  <input
-                    id="copias-consulta"
-                    v-model.number="cantidadCopias"
-                    type="number"
-                    min="1"
-                    step="1"
-                    inputmode="numeric"
-                    class="input-copias-consulta"
-                    :disabled="enviandoEtiquetas"
-                    required
-                    @blur="normalizarCantidadCopias"
+            <div class="accion-desplegable-consulta">
+              <button
+                type="button"
+                class="boton-accion-consulta"
+                :aria-expanded="mostrarEnvioListado"
+                aria-controls="panel-envio-listado"
+                @click="alternarEnvioListado"
+              >
+                {{ mostrarEnvioListado ? 'Cerrar envío a Listado' : 'Enviar a Listado' }}
+              </button>
+              <transition name="mostrar-editor" @after-enter="mostrarContenidoDesplegado">
+                <div v-if="mostrarEnvioListado" id="panel-envio-listado" class="panel-envio-consulta">
+                  <GestorListados
+                    :listados="listadosDisponibles"
+                    :listado-activo="listadoSeleccionado"
+                    :ocupado="enviandoListado"
+                    solo-seleccion
+                    @abrir="seleccionarListadoEnvio"
                   />
-                  <button
-                    type="button"
-                    class="boton-cantidad-consulta"
-                    aria-label="Agregar una copia"
-                    :disabled="enviandoEtiquetas || cantidadCopias >= Number.MAX_SAFE_INTEGER"
-                    @click="ajustarCantidadCopias(1)"
-                  >
-                    <IconPlus :size="18" :stroke="2" aria-hidden="true" />
+                  <button type="button" class="boton-confirmar-envio" :disabled="!idListadoSeleccionado || enviandoListado" @click="enviarAListado">
+                    {{ enviandoListado ? 'Enviando…' : 'Enviar al listado elegido' }}
                   </button>
                 </div>
-                <button type="submit" class="boton-confirmar-envio" :disabled="enviandoEtiquetas">
-                  {{ enviandoEtiquetas ? 'Enviando…' : 'Enviar a Etiquetas' }}
-                </button>
-              </form>
-            </transition>
+              </transition>
+            </div>
+            <div class="accion-desplegable-consulta">
+              <button
+                type="button"
+                class="boton-accion-consulta"
+                :aria-expanded="mostrarEnvioEtiquetas"
+                aria-controls="panel-envio-etiquetas"
+                @click="alternarEnvioEtiquetas"
+              >
+                {{ mostrarEnvioEtiquetas ? 'Cerrar envío a Etiquetas' : 'Enviar a Etiquetas' }}
+              </button>
+              <transition name="mostrar-editor" @after-enter="mostrarContenidoDesplegado">
+                <form v-if="mostrarEnvioEtiquetas" id="panel-envio-etiquetas" class="panel-envio-consulta" @submit.prevent="enviarAEtiquetas">
+                  <label for="copias-consulta">Cantidad de copias</label>
+                  <div class="controles-copias-consulta">
+                    <button
+                      type="button"
+                      class="boton-cantidad-consulta"
+                      aria-label="Quitar una copia"
+                      :disabled="enviandoEtiquetas || cantidadCopias <= 1"
+                      @click="ajustarCantidadCopias(-1)"
+                    >
+                      <IconMinus :size="18" :stroke="2" aria-hidden="true" />
+                    </button>
+                    <input
+                      id="copias-consulta"
+                      v-model.number="cantidadCopias"
+                      type="number"
+                      min="1"
+                      step="1"
+                      inputmode="numeric"
+                      class="input-copias-consulta"
+                      :disabled="enviandoEtiquetas"
+                      required
+                      @blur="normalizarCantidadCopias"
+                    />
+                    <button
+                      type="button"
+                      class="boton-cantidad-consulta"
+                      aria-label="Agregar una copia"
+                      :disabled="enviandoEtiquetas || cantidadCopias >= Number.MAX_SAFE_INTEGER"
+                      @click="ajustarCantidadCopias(1)"
+                    >
+                      <IconPlus :size="18" :stroke="2" aria-hidden="true" />
+                    </button>
+                  </div>
+                  <button type="submit" class="boton-confirmar-envio" :disabled="enviandoEtiquetas">
+                    {{ enviandoEtiquetas ? 'Enviando…' : 'Enviar a Etiquetas' }}
+                  </button>
+                </form>
+              </transition>
+            </div>
           </div>
         </div>
-      </div>
-    </transition>
+      </transition>
+    </div>
+
+    <ModalArticuloConPrefijo
+      :model-value="opcionesDuplicadas.length > 0"
+      :opciones="opcionesDuplicadas"
+      @articulo-seleccionado="seleccionarDuplicadoHistorial"
+      @cancelar="cancelarDuplicadoHistorial"
+    />
 
     <CamaraEscaneo
       ref="camaraEscaneoRef"
@@ -273,9 +287,10 @@ import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { Notify } from 'quasar'
 import { Capacitor } from '@capacitor/core'
 import { Preferences } from '@capacitor/preferences'
-import { IconCamera, IconTrash, IconCopy, IconBrandWhatsapp, IconMinus, IconPlus, IconFileSpreadsheet, IconPackages, IconTag } from '@tabler/icons-vue'
+import { IconCamera, IconTrash, IconCopy, IconBrandWhatsapp, IconMinus, IconPlus, IconFileSpreadsheet, IconPackages, IconTag, IconChevronLeft, IconChevronRight } from '@tabler/icons-vue'
 import BotonBaseDatosFaltante from '../components/Logica/Compartidos/BotonBaseDatosFaltante.vue'
 import BuscadorArticulos from '../components/Logica/Compartidos/BuscadorArticulos.vue'
+import ModalArticuloConPrefijo from '../components/Logica/Compartidos/ModalArticuloConPrefijo.vue'
 import { resolverBusquedaArticuloConPrefijo } from '../components/Logica/Compartidos/ServicioBusquedaArticulos.js'
 import CampoContextoArticulo from '../components/Logica/Compartidos/CampoContextoArticulo.vue'
 import CamaraEscaneo from '../components/Logica/Ubicaciones/CamaraEscaneo.vue'
@@ -312,6 +327,39 @@ import {
 
 const emit = defineEmits(['configurar-barra'])
 const CLAVE_ULTIMO_LISTADO_CONSULTA = 'ultimo_listado_consulta_ubicacion'
+const CLAVE_HISTORIAL_CONSULTAS = 'historial_consultas_ubicacion'
+const MAXIMO_HISTORIAL_CONSULTAS = 50
+const historialConsultas = ref([])
+const indiceConsulta = ref(-1)
+const opcionesDuplicadas = ref([])
+const indiceDuplicadoPendiente = ref(null)
+let colaHistorialConsultas = Promise.resolve()
+
+const cargaHistorialConsultas = Preferences.get({ key: CLAVE_HISTORIAL_CONSULTAS })
+  .then(({ value }) => {
+    if (!value) return
+    const guardados = JSON.parse(value)
+    if (!Array.isArray(guardados)) return
+    historialConsultas.value = [...new Set(guardados.filter((codigo) => typeof codigo === 'string').map((codigo) => codigo.trim().toUpperCase()).filter(Boolean))].slice(-MAXIMO_HISTORIAL_CONSULTAS)
+    indiceConsulta.value = historialConsultas.value.length
+  })
+  .catch((error) => console.error('No se pudo cargar el historial de consultas:', error))
+
+function registrarConsulta(codigo) {
+  const codigoNormalizado = String(codigo || '').trim().toUpperCase()
+  if (!codigoNormalizado) return
+  colaHistorialConsultas = colaHistorialConsultas.then(async () => {
+    await cargaHistorialConsultas
+    historialConsultas.value = [...historialConsultas.value.filter((item) => item !== codigoNormalizado), codigoNormalizado].slice(-MAXIMO_HISTORIAL_CONSULTAS)
+    indiceConsulta.value = historialConsultas.value.length - 1
+    try {
+      await Preferences.set({ key: CLAVE_HISTORIAL_CONSULTAS, value: JSON.stringify(historialConsultas.value) })
+    } catch (error) {
+      console.error('No se pudo guardar el historial de consultas:', error)
+      Notify.create({ type: 'negative', message: 'No se pudo guardar el historial de consultas', position: 'top' })
+    }
+  })
+}
 
 const modoConsulta = ref('articulo')
 const ubicacionBuscada = ref('')
@@ -330,6 +378,8 @@ function cambiarModoConsulta(modo) {
   modoConsulta.value = modo
   ubicacionBuscada.value = ''
   articuloConsultado.value = null
+  cancelarDuplicadoHistorial()
+  indiceConsulta.value = historialConsultas.value.length
   mostrarEditorUbicacion.value = false
   mostrarBuscador.value = false
   ubicacionConsultada.value = ''
@@ -779,6 +829,62 @@ const buscarEnBase = (textoBusqueda) => obtenerArticuloExacto({
   contextoBusqueda: contextoBusqueda.value,
 })
 
+function mostrarCodigoInexistente(codigo) {
+  busquedaArticulo.value = codigo
+  codigoConfirmado.value = codigo
+  seleccionRecienteDesdeBuscador.value = false
+  articuloConsultado.value = {
+    codigo,
+    nombre: 'Artículo inexistente',
+    ubicacionAntigua: '',
+    stock: 0,
+    inexistente: true,
+    historialUbicaciones: obtenerHistorialUbicaciones(codigo),
+  }
+  cerrarPanelesEnvio()
+  mostrarBuscador.value = false
+  mostrarEditorUbicacion.value = false
+  nuevaUbicacion.value = ''
+}
+
+function navegarConsulta(direccion) {
+  const indiceNuevo = indiceConsulta.value + direccion
+  if (indiceNuevo < 0 || indiceNuevo >= historialConsultas.value.length) return
+  if (!obtenerEstadoCarga().cargado) {
+    Notify.create({ type: 'warning', message: 'Cargá el Excel antes de consultar el historial', position: 'top' })
+    return
+  }
+  const codigo = historialConsultas.value[indiceNuevo]
+  const coincidencias = obtenerArticulosCargados().filter((articulo) => String(articulo.codigo || '').trim().toUpperCase() === codigo)
+  const articulosDistintos = [...new Map(coincidencias.map((articulo) => [JSON.stringify([
+    articulo.codigo,
+    articulo.nombre,
+    articulo.ubicacionAntigua,
+    articulo.stock,
+    articulo.historialUbicaciones,
+  ]), articulo])).values()]
+  if (articulosDistintos.length > 1) {
+    indiceDuplicadoPendiente.value = indiceNuevo
+    opcionesDuplicadas.value = articulosDistintos
+    return
+  }
+  indiceConsulta.value = indiceNuevo
+  if (articulosDistintos.length) seleccionarArticulo(articulosDistintos[0], { registrarEnHistorial: false })
+  else mostrarCodigoInexistente(codigo)
+}
+
+function cancelarDuplicadoHistorial() {
+  opcionesDuplicadas.value = []
+  indiceDuplicadoPendiente.value = null
+}
+
+function seleccionarDuplicadoHistorial(articulo) {
+  if (indiceDuplicadoPendiente.value === null) return
+  indiceConsulta.value = indiceDuplicadoPendiente.value
+  cancelarDuplicadoHistorial()
+  seleccionarArticulo(articulo, { registrarEnHistorial: false })
+}
+
 async function actualizarContextoBusqueda(valor) {
   contextoBusqueda.value = valor
   try {
@@ -800,6 +906,7 @@ const buscarArticuloExacto = () => {
   }
 
   const busquedaActual = busquedaArticulo.value.trim().toUpperCase()
+  if (!busquedaActual) return
   if (busquedaActual !== codigoConfirmado.value) {
     const { opciones } = resolverBusquedaArticuloConPrefijo({
       articulos: obtenerArticulosCargados(),
@@ -817,6 +924,8 @@ const buscarArticuloExacto = () => {
   }
   const articulo = buscarEnBase(busquedaActual)
   if (!articulo) {
+    registrarConsulta(busquedaActual)
+    mostrarCodigoInexistente(busquedaActual)
     Notify.create({
       type: 'warning',
       message: 'Artículo inexistente en la base cargada',
@@ -828,6 +937,7 @@ const buscarArticuloExacto = () => {
 
   const historial = obtenerHistorialUbicaciones(articulo.codigo)
   articuloConsultado.value = { ...articulo, historialUbicaciones: historial }
+  registrarConsulta(articulo.codigo)
   cerrarPanelesEnvio()
   mostrarEditorUbicacion.value = false
   nuevaUbicacion.value = ''
@@ -847,12 +957,13 @@ const copiarBusquedaActual = async () => {
 }
 
 const seleccionarArticulo = (articulo, opciones = {}) => {
-  const { esAutoseleccionEscaner = false } = opciones
+  const { esAutoseleccionEscaner = false, registrarEnHistorial = true } = opciones
   const historial = obtenerHistorialUbicaciones(articulo.codigo)
   busquedaArticulo.value = articulo.codigo
   codigoConfirmado.value = articulo.codigo.trim().toUpperCase()
   seleccionRecienteDesdeBuscador.value = true
   articuloConsultado.value = { ...articulo, historialUbicaciones: historial }
+  if (registrarEnHistorial) registrarConsulta(articulo.codigo)
   cerrarPanelesEnvio()
   mostrarBuscador.value = esAutoseleccionEscaner
   inputEnfocado.value = esAutoseleccionEscaner
@@ -915,6 +1026,7 @@ const procesarCodigosEscaneados = (codigos, articuloResuelto = null) => {
 
   const historial = obtenerHistorialUbicaciones(articulo.codigo)
   articuloConsultado.value = { ...articulo, historialUbicaciones: historial }
+  registrarConsulta(articulo.codigo)
   cerrarPanelesEnvio()
   mostrarEditorUbicacion.value = false
   nuevaUbicacion.value = ''
@@ -1032,6 +1144,7 @@ function cerrarPasoAtrasNativo() {
 watch(configuracionBarra, actualizarConfiguracionBarra, { deep: true })
 
 onMounted(async () => {
+  document.documentElement.classList.add('consulta-ubicacion-sin-barra')
   contextoBusqueda.value = await obtenerContextoArticulo(AMBITOS_CONTEXTO_ARTICULO.CONSULTA_UBICACION)
   actualizarEstadoBaseDatos()
   actualizarConfiguracionBarra()
@@ -1041,6 +1154,7 @@ onMounted(async () => {
 })
 
 onUnmounted(() => {
+  document.documentElement.classList.remove('consulta-ubicacion-sin-barra')
   if (intervaloBaseDatos) {
     clearInterval(intervaloBaseDatos)
   }
@@ -1060,6 +1174,8 @@ onUnmounted(() => {
 </script>
 
 <style scoped>
+:global(html.consulta-ubicacion-sin-barra) { scrollbar-width: none; -ms-overflow-style: none; }
+:global(html.consulta-ubicacion-sin-barra::-webkit-scrollbar) { display: none; }
 .selector-modo-consulta { display: flex; gap: 0.5rem; margin-bottom: 1rem; }
 .selector-modo-consulta button, .formulario-estante button { flex: 1; padding: 0.7rem; border: 1px solid var(--color-borde); border-radius: 8px; color: var(--color-texto-principal); background: var(--color-superficie); cursor: pointer; }
 .selector-modo-consulta button[aria-pressed="true"] { color: var(--color-primario-claro); border-color: var(--color-primario-claro); }
@@ -1080,6 +1196,12 @@ onUnmounted(() => {
 .botones-envio-estante .boton-accion-general { flex: 1 1 190px; width: auto; height: auto; min-height: 44px; justify-content: center; }
 .botones-envio-estante .boton-accion-general:disabled { opacity: 0.55; cursor: not-allowed; }
 .icono-stock-estante { color: var(--color-primario); }
+.navegacion-consultas { display: flex; gap: 0.6rem; margin-top: 0.75rem; }
+.navegacion-consultas button { display: flex; flex: 1; align-items: center; justify-content: center; gap: 0.25rem; min-width: 0; min-height: 44px; padding: 0.65rem; border: 1px solid var(--color-borde); border-radius: 8px; background: var(--color-fondo); color: var(--color-texto-principal); font-weight: 600; cursor: pointer; }
+.navegacion-consultas button:hover, .navegacion-consultas button:focus-visible { border-color: var(--color-primario); }
+.navegacion-historial-enter-active, .navegacion-historial-leave-active, .navegacion-historial-move { transition: opacity 0.2s ease, transform 0.2s ease; }
+.navegacion-historial-enter-from, .navegacion-historial-leave-to { opacity: 0; transform: translateY(-6px); }
+.navegacion-historial-leave-active { position: absolute; pointer-events: none; }
 
 .contenedor-consulta {
   background-color: var(--color-superficie);
@@ -1171,6 +1293,7 @@ onUnmounted(() => {
 .resultado-consulta {
   margin-top: 1rem;
 }
+.contenedor-resultados-consulta { display: flow-root; position: relative; }
 .tarjeta-resultado {
   background: var(--color-superficie);
   border: 1px solid var(--color-borde);
@@ -1399,29 +1522,26 @@ onUnmounted(() => {
   font-weight: 700;
   cursor: pointer;
 }
-.mostrar-resultado-enter-active,
-.mostrar-resultado-leave-active,
 .mostrar-editor-enter-active,
 .mostrar-editor-leave-active {
   transition: all 0.3s ease;
   overflow: hidden;
 }
-.mostrar-resultado-enter-from,
-.mostrar-resultado-leave-to,
 .mostrar-editor-enter-from,
 .mostrar-editor-leave-to {
   opacity: 0;
   transform: translateY(10px);
   max-height: 0;
 }
-.mostrar-resultado-enter-to,
-.mostrar-resultado-leave-from,
 .mostrar-editor-enter-to,
 .mostrar-editor-leave-from {
   opacity: 1;
   transform: translateY(0);
   max-height: 900px;
 }
+.mostrar-resultado-enter-active, .mostrar-resultado-leave-active { transition: opacity 0.2s ease; }
+.mostrar-resultado-enter-from, .mostrar-resultado-leave-to { opacity: 0; }
+.mostrar-resultado-leave-active { position: absolute; inset-inline: 0; top: 0; pointer-events: none; }
 @media (max-width: 600px) {
   .contenedor-consulta {
     padding: 0.75rem;
